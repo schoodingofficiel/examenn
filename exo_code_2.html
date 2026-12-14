@@ -300,6 +300,7 @@ inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roma
       }
     });
   </script>
+    
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
@@ -331,6 +332,7 @@ inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roma
       basculerEditeur();
     }
   });
+
   let taps = [];
   if (wordingEl) {
     wordingEl.addEventListener("click", () => {
@@ -350,6 +352,52 @@ inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roma
     if (document.activeElement !== textareaEl) {
       textareaEl.value = html;
     }
+  }
+
+  function texteVersHtml(texte) {
+    const brut = texte.trim();
+    if (!brut) return "";
+
+    if (brut.startsWith("<") && brut.endsWith(">")) {
+      return brut;
+    }
+
+    const lignes = brut.split(/\r?\n/);
+    let html = "";
+    let dansListe = false;
+
+    const formaterInline = (s) =>
+      s
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+    for (const ligne of lignes) {
+      const t = ligne.trim();
+      if (!t) {
+        if (dansListe) {
+          html += "</ul>";
+          dansListe = false;
+        }
+        continue;
+      }
+
+      if (t.startsWith("- ")) {
+        if (!dansListe) {
+          html += "<ul>";
+          dansListe = true;
+        }
+        html += `<li>${formaterInline(t.slice(2))}</li>`;
+      } else {
+        if (dansListe) {
+          html += "</ul>";
+          dansListe = false;
+        }
+        html += `<p>${formaterInline(t)}</p>`;
+      }
+    }
+
+    if (dansListe) html += "</ul>";
+    return html;
   }
 
   // 1. Chargement initial depuis Supabase
@@ -385,14 +433,14 @@ inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roma
     )
     .subscribe();
 
-  // 3. Publication depuis cet ordinateur
+  // 3. Publication depuis cet ordinateur ou téléphone
   btnPublier.addEventListener("click", async () => {
     if (etatEl) etatEl.textContent = "Enregistrement...";
     const { error: upsertError } = await supabase
       .from("enonces")
       .upsert({
         exo_id: EXO_KEY,
-        contenu_html: textareaEl.value,
+        contenu_html: texteVersHtml(textareaEl.value),
         updated_at: new Date().toISOString(),
       });
 
