@@ -331,6 +331,22 @@ inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roma
       basculerEditeur();
     }
   });
+  let appuiLongTimer = null;
+  if (wordingEl) {
+    wordingEl.addEventListener("touchstart", () => {
+      appuiLongTimer = setTimeout(() => {
+        basculerEditeur();
+      }, 500);
+    }, { passive: true });
+
+    wordingEl.addEventListener("touchend", () => {
+      clearTimeout(appuiLongTimer);
+    });
+
+    wordingEl.addEventListener("touchmove", () => {
+      clearTimeout(appuiLongTimer);
+    }, { passive: true });
+  }
 
   function appliquerEnonce(html) {
     if (!wordingEl) return;
