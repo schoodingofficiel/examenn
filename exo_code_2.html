@@ -175,12 +175,11 @@ inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roma
         });
       </script></div><div  class="minimizedsidebar mt-1 mr-1 float-right"><div class="btn btn-circle minimizer  btn-outline-dark"><span class="material-icons">arrow_left</span></div><div class="btn btn-success btn-circle mt-1 helpchat partialminimizer"  data-target="#chatCard" style="display:none"><span class=" material-icons">chat</span></div></div></div><div id="mainContainer" class="main schoodiv fitToBottom"><div class = "fitToBottom"><div class="fitToBottom mt-2 mb-1" id="idecontainer"><div class="alert alert-info" role="alert">Exercice non commencé</div></div></div></div>
 
-<button type="button" id="btn-toggle-editeur" class="btn btn-sm btn-dark" style="position: fixed; bottom: 10px; left: 10px; z-index: 10000;">
-  Éditer énoncé (Ex 2)
-</button>
-
-<div class="p-2 border bg-light" id="editeur-enonce" style="display: none; position: fixed; bottom: 48px; left: 10px; z-index: 9999; max-width: 440px; width: calc(100% - 20px); border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.25);">
-  <label for="champ-enonce" class="small text-muted d-block mb-1">Énoncé en direct (<code>exo_4841</code>) :</label>
+<div class="p-2 border bg-light" id="editeur-enonce" style="display: none; position: fixed; bottom: 12px; left: 12px; z-index: 9999; max-width: 440px; width: calc(100% - 24px); border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.25);">
+  <div class="d-flex justify-content-between align-items-center mb-1">
+    <label for="champ-enonce" class="small text-muted mb-0">Énoncé en direct (<code>exo_4841</code>) :</label>
+    <button type="button" id="btn-fermer-editeur" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Masquer (Ctrl+Shift+E)">×</button>
+  </div>
   <textarea id="champ-enonce" class="form-control mb-2" rows="4"></textarea>
   <button type="button" id="btn-publier" class="btn btn-sm btn-primary">Publier</button>
   <span id="etat-synchro" class="small text-muted ml-2"></span>
