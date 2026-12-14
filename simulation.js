@@ -4,16 +4,26 @@
  */
 
 function setupGlobalSimulation() {
-    // On surveille le chargement de chaque iframe
-    $('.exoIframe').on('load', function() {
-        const iframeWindow = this.contentWindow;
-        const iframeDoc = $(this.contentDocument);
-        const exoId = $(this).attr('data-exoId');
+    document.querySelectorAll('.exoIframe').forEach(function(frame) {
+        function installSimulation() {
+            try {
+                const iframeDoc = $(frame.contentDocument);
+                // Garder le fonctionnement natif des QCM et des exercices sans compilation.
+                if (!iframeDoc.find('#runBtn').length) return;
 
-        // On remplace la fonction submit() à l'intérieur de l'exercice
-        iframeWindow.submit = function() {
-            simulateCompilation(iframeDoc, exoId);
-        };
+                const exoId = frame.getAttribute('data-exoId');
+                frame.contentWindow.submit = function() {
+                    simulateCompilation(iframeDoc, exoId);
+                };
+            } catch (error) {
+                console.warn('Simulation indisponible pour cet exercice.', error);
+            }
+        }
+
+        frame.addEventListener('load', installSimulation);
+        if (frame.contentDocument && frame.contentDocument.readyState === 'complete') {
+            installSimulation();
+        }
     });
 }
 
@@ -72,11 +82,11 @@ function showSuccess(doc, btn, loader, results, exoId) {
     // 3. Mise à jour synchronisée de la barre de navigation parente 
     // On utilise la fonction officielle d'ExamManager
     if (typeof updateProgressions === "function") {
-        updateProgressions(exoId, 100); [cite: 24]
+        updateProgressions(exoId, 100);
     }
     
     // Mise à jour visuelle locale (icône de sauvegarde)
-    doc.find(".exoSave").html("check_circle").css("color", "#28a745"); [cite: 24]
+    doc.find(".exoSave").html("check_circle").css("color", "#28a745");
 }
 
 // Lancement au chargement du document
