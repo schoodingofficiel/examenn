@@ -1,9 +1,5 @@
 (function() {
-    // === 1. NETTOYAGE DES INTERVALLES PRÉCÉDENTS ===
-    let id = window.setInterval(function() {}, 0);
-    while (id--) { window.clearInterval(id); window.clearTimeout(id); }
-
-    // === 2. CONFIGURATION DYNAMIQUE ===
+// === 2. CONFIGURATION DYNAMIQUE ===
     const displayedName = prompt("Nom à afficher ?", "Paul Clairembault") || "Élève";
     const numberOfExercises = Math.max(0, parseInt(prompt("Combien d'exercices au total ? (1-12)")) || 0);
 
@@ -66,16 +62,7 @@
 
     initExercises();
 
-    // === 4. LOGIQUES DE COULEUR ===
-    function hsl_col_perc(percent, start, end, s, l) {
-        if (percent > 100) percent = 100;
-        if (percent < 0) percent = 0;
-        let a = percent / 100,
-            b = (end - start) * a * a,
-            c = b + start;
-        return `hsl(${c}, ${s}%, ${l}%)`;
-    }
-
+    // === 4. CHRONO ===
     function formatChrono(remainingSeconds) {
         const sec = Math.max(0, Math.floor(remainingSeconds));
         const hours = Math.floor(sec / 3600);
@@ -109,6 +96,7 @@
 
         if (countdownElement) {
             countdownElement.style.color = "white";
+            countdownElement.style.setProperty("background-color", "transparent", "important");
         }
 
         // Phase 1 : Avant le début de l'épreuve (exercices déjà cliquables)
@@ -119,7 +107,6 @@
                 preCountdownElement.textContent = "Commence dans : ";
             }
             if (countdownElement) {
-                countdownElement.style.backgroundColor = "transparent";
                 countdownElement.innerText = formatChrono(beforeRemaining);
             }
             requestAnimationFrame(render);
@@ -129,14 +116,12 @@
         // Phase 2 : Pendant l'épreuve
         const diff = endTime - now;
         const remaining = Math.max(0, Math.floor(diff / 1000));
-        const percent = (diff / (totalExamSeconds * 1000)) * 100;
 
         if (preCountdownElement) {
             preCountdownElement.style.display = "none";
         }
 
         if (countdownElement) {
-            countdownElement.style.backgroundColor = hsl_col_perc(percent, 0, 120, 85, 35);
             countdownElement.innerText = formatChrono(remaining);
         }
 
