@@ -34,20 +34,16 @@
     const preCountdownElement = document.querySelector(".precountdown");
     const countdownElement = document.querySelector(".countdown");
 
-    function setExercisesEnabled(enabled) {
+    function initExercises() {
         if (!navTabs) return;
         navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
             const exoNum = i + 1;
             if (i < numberOfExercises) {
+                link.classList.remove("disabled");
                 link.style.display = "inline-block";
-                link.style.cursor = enabled ? "pointer" : "default";
+                link.style.cursor = "pointer";
+                link.style.pointerEvents = "auto";
                 link.setAttribute("data-toggle", "tab");
-
-                if (enabled) {
-                    link.classList.remove("disabled");
-                } else {
-                    link.classList.add("disabled");
-                }
 
                 // Mise à jour du texte "Ex X"
                 link.childNodes.forEach(n => {
@@ -67,6 +63,8 @@
             }
         });
     }
+
+    initExercises();
 
     // === 4. LOGIQUES DE COULEUR ===
     function hsl_col_perc(percent, start, end, s, l) {
@@ -113,9 +111,8 @@
             countdownElement.style.color = "white";
         }
 
-        // Phase 1 : Avant le début de l'épreuve
+        // Phase 1 : Avant le début de l'épreuve (exercices déjà cliquables)
         if (now < startTime) {
-            setExercisesEnabled(false);
             const beforeRemaining = (startTime - now) / 1000;
             if (preCountdownElement) {
                 preCountdownElement.style.display = "";
@@ -134,8 +131,6 @@
         const remaining = Math.max(0, Math.floor(diff / 1000));
         const percent = (diff / (totalExamSeconds * 1000)) * 100;
 
-        setExercisesEnabled(true);
-
         if (preCountdownElement) {
             preCountdownElement.style.display = "none";
         }
@@ -149,7 +144,6 @@
             requestAnimationFrame(render);
         } else {
             if (countdownElement) countdownElement.innerText = "Temps écoulé !";
-            document.querySelectorAll(".nav-link").forEach(l => l.classList.add("disabled"));
         }
     }
 
