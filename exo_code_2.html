@@ -312,12 +312,24 @@ inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roma
   const wordingEl = document.getElementById("wording");
   const textareaEl = document.getElementById("champ-enonce");
   const btnPublier = document.getElementById("btn-publier");
-  const btnToggle = document.getElementById("btn-toggle-editeur");
+  const btnFermer = document.getElementById("btn-fermer-editeur");
   const editeurBox = document.getElementById("editeur-enonce");
   const etatEl = document.getElementById("etat-synchro");
 
-  btnToggle.addEventListener("click", () => {
-    editeurBox.style.display = editeurBox.style.display === "none" ? "block" : "none";
+  function basculerEditeur(forcerEtat) {
+    const visible = typeof forcerEtat === "boolean"
+      ? forcerEtat
+      : editeurBox.style.display === "none";
+    editeurBox.style.display = visible ? "block" : "none";
+  }
+
+  btnFermer.addEventListener("click", () => basculerEditeur(false));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      basculerEditeur();
+    }
   });
 
   function appliquerEnonce(html) {
