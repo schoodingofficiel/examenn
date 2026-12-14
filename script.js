@@ -34,39 +34,15 @@
     const preCountdownElement = document.querySelector(".precountdown");
     const countdownElement = document.querySelector(".countdown");
 
-    function activerOnglet(link) {
-        const targetSelector = link.getAttribute("href");
-        if (!targetSelector || !targetSelector.startsWith("#")) return;
-
-        document.querySelectorAll(".nav-tabs .nav-link").forEach(tab => {
-            tab.classList.remove("active");
-            tab.setAttribute("aria-selected", "false");
-        });
-        link.classList.remove("disabled");
-        link.classList.add("active");
-        link.setAttribute("aria-selected", "true");
-
-        document.querySelectorAll("#exoTabContent .tab-pane").forEach(pane => {
-            pane.classList.remove("show", "active");
-        });
-        const targetPane = document.querySelector(targetSelector);
-        if (targetPane) {
-            targetPane.classList.add("show", "active");
-        }
-    }
-
     function initExercises() {
         if (!navTabs) return;
         navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
             const exoNum = i + 1;
             if (i < numberOfExercises) {
                 link.classList.remove("disabled");
-                link.removeAttribute("disabled");
-                link.removeAttribute("aria-disabled");
                 link.style.display = "inline-block";
                 link.style.cursor = "pointer";
                 link.style.pointerEvents = "auto";
-                link.style.opacity = "1";
                 link.setAttribute("data-toggle", "tab");
 
                 // Mise à jour du texte "Ex X"
@@ -90,22 +66,16 @@
 
     initExercises();
 
-    // Capture en phase de capture pour garder les exercices cliquables à tout moment
-    document.addEventListener("click", (e) => {
-        const link = e.target.closest(".nav-tabs .nav-link");
-        if (!link) return;
-        if (link.classList.contains("nav-exo") && link.style.display === "none") return;
+    // === 4. LOGIQUES DE COULEUR ===
+    function hsl_col_perc(percent, start, end, s, l) {
+        if (percent > 100) percent = 100;
+        if (percent < 0) percent = 0;
+        let a = percent / 100,
+            b = (end - start) * a * a,
+            c = b + start;
+        return `hsl(${c}, ${s}%, ${l}%)`;
+    }
 
-        link.classList.remove("disabled");
-        link.style.pointerEvents = "auto";
-        if (link.getAttribute("href") && link.getAttribute("href").startsWith("#")) {
-            e.preventDefault();
-            e.stopPropagation();
-            activerOnglet(link);
-        }
-    }, true);
-
-    // === 4. FORMATAGE ET RENDU DU CHRONO ===
     function formatChrono(remainingSeconds) {
         const sec = Math.max(0, Math.floor(remainingSeconds));
         const hours = Math.floor(sec / 3600);
@@ -122,28 +92,10 @@
         return `${mm}m ${ss}s`;
     }
 
-    function appliquerStyleChronoNeutre() {
-        if (!countdownElement) return;
-        countdownElement.style.setProperty("background-color", "transparent", "important");
-        countdownElement.style.setProperty("background", "transparent", "important");
-        countdownElement.style.setProperty("color", "white", "important");
-    }
-
     function render() {
         const now = Date.now();
 
-        // Maintient les exercices actifs et cliquables même avant le début
-        if (navTabs) {
-            navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
-                if (i < numberOfExercises) {
-                    link.classList.remove("disabled");
-                    link.removeAttribute("disabled");
-                    link.style.pointerEvents = "auto";
-                }
-            });
-        }
-
-        // Couleur de la barre d'onglets
+        // A. Couleur de la barre (Heure réelle / 10000)
         const timeHue = (now / 10000) % 360;
         const navColor = `hsl(${timeHue}, 100%, 30%)`;
         const activeColor = `hsl(${timeHue}, 100%, 40%)`;
@@ -155,9 +107,11 @@
             });
         }
 
-        appliquerStyleChronoNeutre();
+        if (countdownElement) {
+            countdownElement.style.color = "white";
+        }
 
-        // Phase 1 : Avant le début de l'épreuve
+        // Phase 1 : Avant le début de l'épreuve (exercices déjà cliquables)
         if (now < startTime) {
             const beforeRemaining = (startTime - now) / 1000;
             if (preCountdownElement) {
@@ -165,6 +119,7 @@
                 preCountdownElement.textContent = "Commence dans : ";
             }
             if (countdownElement) {
+                countdownElement.style.backgroundColor = "transparent";
                 countdownElement.innerText = formatChrono(beforeRemaining);
             }
             requestAnimationFrame(render);
@@ -174,12 +129,14 @@
         // Phase 2 : Pendant l'épreuve
         const diff = endTime - now;
         const remaining = Math.max(0, Math.floor(diff / 1000));
+        const percent = (diff / (totalExamSeconds * 1000)) * 100;
 
         if (preCountdownElement) {
             preCountdownElement.style.display = "none";
         }
 
         if (countdownElement) {
+            countdownElement.style.backgroundColor = hsl_col_perc(percent, 0, 120, 85, 35);
             countdownElement.innerText = formatChrono(remaining);
         }
 
