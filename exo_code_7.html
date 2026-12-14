@@ -184,11 +184,21 @@ var updateActivityUrl = "/activities/update/";
     <div class="fixed-top schoodiv" id="navbars"></div><div id="leftSidebar" class="leftsidebar fitToBottom deployable  schoodiv"><div class="sidebuttonbar  minimizable  ml-1"><div class="btn btn-circle btn-outline-dark deployer mt-1"><span class="material-icons">arrow_left</span></div><div class="btn btn-primary verticaltext mt-1 wordingCard partialminimizer" data-target="#wordingCard">Enoncé</div><div class="btn btn-secondary verticaltext mt-1 toolsCard partialminimizer" data-target="#toolsCard"
   style="display:none">Outils</div><div class="btn btn-success verticaltext mt-1 gradeCard partialminimizer" data-target="#gradeCard"
     style="display:none">Notation</div><div class="btn btn-info verticaltext mt-1 lastresultcontainer partialminimizer" data-target="#lastresultcontainer"
-  style="display:none">Dernier résultat</div></div><div class="splitbar minimizable "></div><div id="leftSidebarContent" class="minimizable fitToBottom vflexcontainer"><div id="wordingCol" class="fitToBottom d-flex flex-column"><div class="card partialminimizable mb-2 mt-2 wordingCard minflexitem text-justify" id="wordingCard"><div class="bg-primary card-header text-light"><button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button><h5>Enoncé</h5></div><div tabindex="0" class="card-body yscroller wording" id="wording" aria-labelledby="wording"><h5 class="langvarhtml">$TR$fr AffichageClient</h5><div class="langvarhtml">$TR$fr <p>Based on the data structure 'Client', create a procedure "bite", that receives in parameters a Client and display its coordinates as follows:</p><p>Nom: Maxime</p><p>Prénom: Renault</p><p>Age: 38</p><p>Note: null strings and negative or nul ages should not be displayed.</p></div><div class="langvarhtml"></div><div id="specWording"></div></div></div><div class="card partialminimizable  mb-2 mt-2 toolsCard minflexitem text-justify  wording" id="toolsCard"
+  style="display:none">Dernier résultat</div></div><div class="splitbar minimizable "></div><div id="leftSidebarContent" class="minimizable fitToBottom vflexcontainer"><div id="wordingCol" class="fitToBottom d-flex flex-column"><div class="card partialminimizable mb-2 mt-2 wordingCard minflexitem text-justify" id="wordingCard"><div class="bg-primary card-header text-light"><button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button><h5>Enoncé</h5></div><div tabindex="0" class="card-body yscroller wording" id="wording" aria-labelledby="wording"><h5 class="langvarhtml">$TR$fr AffichageClient</h5><div class="langvarhtml">$TR$fr <p>Based on the data structure 'Client', create a procedure "bite", that receives in parameters a Client and display its coordinates as follows:</p><p>Nom: Maxime</p><p>Prénom: Renault</p><p>Age: 38</p><p>Note: null strings and negative or nul ages should not
+  <div class="d-flex justify-content-between align-items-center mb-1">
+    <small class="font-weight-bold text-dark">Édition rapide de l'énoncé (exo_4605)</small>
+    <button type="button" id="btn-fermer-editeur" class="btn btn-sm btn-light py-0 px-2">×</button>
+  </div>
+  <textarea id="champ-enonce" rows="6" class="form-control form-control-sm mb-2" placeholder="Coller ici le texte ou le HTML de l'énoncé..."></textarea>
+  <div class="d-flex justify-content-between align-items-center">
+    <small id="etat-synchro" class="text-muted"></small>
+    <button type="button" id="btn-publier" class="btn btn-sm btn-primary">Publier</button>
+  </div>
+</div></div><div class="card partialminimizable  mb-2 mt-2 toolsCard minflexitem text-justify  wording" id="toolsCard"
     style="display:none"><div class="card-header text-white bg-secondary"><button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button><h5>Outils</h5></div><div tabindex="0" class="card-body yscroller" id="tools" aria-labelledby="tools"></div></div><div class="card partialminimizable  mb-2 mt-2 gradeCard minflexitem text-justify" id="gradeCard"
   style="display:none"><div class="card-header text-white bg-success"><div class="btn-group  float-right"><a href="/codingtest/lastresult/4603/123456789/" id="previousStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant précédent"><span class='material-icons'>skip_previous</span></a><a href="/codingtest/lastresult/4603/123456789/"  id="nextStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant suivant"><span class='material-icons'>skip_next</span></a></div><h5>Notation
       <div class="btn-group"><button class="btn-outline-light btn btn-sm " data-toggle="tooltip"  title="Tout valider" onclick="setAllgrades(100)"><span class='material-icons'>check</span></button><button class="btn-outline-dark btn btn-sm " data-toggle="tooltip" title="Tout invalider" onclick="setAllgrades(0)"><span class='material-icons'>cancel</span></button></div></h5></div><div class="card-body list-group yscroller" id="gradelist" aria-labelledby="gradelist"></div></div><div class="card partialminimizable mb-2 mt-2 lastresultcontainer minflexitem" id="lastresultcontainer"
-    style="display:none"><div class="card-header text-white bg-info"><button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button><h5>Dernier résultat</h5></div><div tabindex="0" class="card-body p-0 yscroller" id="lastresult" aria-labelledby="lastresult"><div id="progressContent" class="bg-white fullscreen-small fullscreen-content" ><h2>En cours d'évaluation</h2><div id="progressContentBody"></div><button class="btn btn-secondary float-right m-2 fullscreen-btn">Revenir à l'exercice</button></div><div id="resultContent"  class="bg-white fullscreen-large fullscreen-content" style="display: flex;flex-direction:column;"><h2 class="only-fullscreen mt-2 mb-2"><img id='gifplace'  style="height:100px;border-radius:10px;margin-right:10px;"><span id="resultContentTitle"></span></h2><div id="resultContentBody" class=" list-group" style="flex: 1 0;"></div><div id="resultContentFooter" class="success-actions-bar  only-fullscreen"><div class="float-right m-2" id="resultModal"><button class="btn btn-secondary fullscreen-btn">Revenir à l'exercice</button><button class="modal-okbutton btn  fullscreen-btn btn-primary ml-2">Réessayer</button></div></div></div><div id="messageContent"  class="bg-white fullscreen-small fullscreen-content"><h2 id="messageContentTitle"></h2><div id="messageContentBody"></div><button class="btn btn-secondary float-right m-2 fullscreen-btn">Revenir à l'exercice</button></div></div></div></div></div><div  class="minimizedsidebar ml-1 mt-1"><div class="btn minimizer btn-circle btn-outline-dark"><span class="material-icons">arrow_right</span></div><div class="btn btn-primary verticaltext mt-1 wordingCard partialminimizer" data-target="#wordingCard">Enoncé</div><div class="btn btn-secondary verticaltext mt-1 toolsCard partialminimizer" data-target="#toolsCard"
+    style="display:none"><div class="card-header text-white bg-info"><button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button><h5>Dernier résultat</h5></div><div tabindex="0" class="card-body p-0 yscroller" id="lastresult" aria-labelledby="lastresult"><div id="progressContent" class="bg-white fullscreen-small fullscreen-content" ><h2>En cours d'évaluation</h2><div id="progressContentBody"></div><button class="btn btn-secondary float-right m-2 fullscreen-btn">Revenir à l'exercice</button></div><div id="resultContent"  class="bg-white fullscreen-large fullscreen-content" style="display: flex;flex-direction:column;"><h2 class="only-fullscreen mt-2 mb-2"><img id='gifplace'  style="height:100px;border-radius:10px;margin-right:10px;"><span id="resultContentTitle"></span></h2><div id="resultContentBody" class=" list-group" style="flex: 1 0;"></div><div id="resultContentFooter" class=
   style="display:none">Outils</div><div class="btn btn-success verticaltext mt-1 gradeCard partialminimizer" data-target="#gradeCard"
   style="display:none">Notation</div><div class="btn btn-info verticaltext mt-1 lastresultcontainer partialminimizer" data-target="#lastresultcontainer"
   style="display:none">Dernier résultat</div></div></div><div id="rightSidebar" class="rightsidebar  schoodiv fitToBottom deployable"><div class="sidebuttonbar  minimizable float-right ml-2 mr-1"><div class="btn btn-circle btn-outline-dark deployer mt-1"><span class="material-icons">arrow_right</span></div><div class="btn btn-success  btn-circle mt-1 helpchat partialminimizer"  data-target="#chatCard"  style="display:none"><span class=" material-icons">chat</span></div></div><div class="splitbar minimizable"></div><div id="rightSidebarContent" class="minimizable  fitToBottom vflexcontainer"><div class="card partialminimizable nomax chatCard mt-2 flexitem mb-2 helpchat" id="chatCard" ><div class="card-header  bg-success text-white"  aria-controls="chat" ><h5 data-toggle="collapse" data-target="#chat" aria-expanded="true"><span class=" material-icons">chat</span>&nbsp;Chat Enseignant
@@ -386,6 +396,201 @@ var updateActivityUrl = "/activities/update/";
       }
     });
   </script>
+  <script type="module">
+      import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+      const SUPABASE_URL = "https://wafbjdnvrtvycinfqtce.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_E46kVVrGeNIQMQMhuaLxBA_LU6Cf53O";
+      const EXO_KEY = "exo_4605";
+
+      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+      const wordingEl = document.getElementById("wording");
+      const textareaEl = document.getElementById("champ-enonce");
+      const btnPublier = document.getElementById("btn-publier");
+      const btnFermer = document.getElementById("btn-fermer-editeur");
+      const editeurBox = document.getElementById("editeur-enonce");
+      const etatEl = document.getElementById("etat-synchro");
+
+      function basculerEditeur(forcerEtat) {
+        if (!editeurBox) return;
+        const visible = typeof forcerEtat === "boolean"
+          ? forcerEtat
+          : editeurBox.style.display === "none";
+        editeurBox.style.display = visible ? "block" : "none";
+      }
+
+      if (btnFermer) {
+        btnFermer.addEventListener("click", () => basculerEditeur(false));
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+          e.preventDefault();
+          basculerEditeur();
+        }
+      });
+
+      let taps = [];
+      if (wordingEl) {
+        wordingEl.addEventListener("click", () => {
+          const maintenant = Date.now();
+          taps = taps.filter((t) => maintenant - t < 900);
+          taps.push(maintenant);
+          if (taps.length >= 4) {
+            taps = [];
+            basculerEditeur();
+          }
+        });
+      }
+
+      function appliquerEnonce(html) {
+        if (!wordingEl) return;
+        wordingEl.innerHTML = html;
+        if (textareaEl && document.activeElement !== textareaEl) {
+          textareaEl.value = html;
+        }
+      }
+
+      function texteVersHtml(texte) {
+        const brut = texte.trim();
+        if (!brut) return "";
+
+        if (/^<(h[1-6]|p|div|ul|ol|pre|blockquote)\b/i.test(brut)) {
+          return brut;
+        }
+
+        const formaterInline = (s) =>
+          s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/`([^`]+)`/g, "<code>\$1</code>")
+            .replace(/\*\*([^*]+)\*\*/g, "<strong>\$1</strong>");
+
+        const lignes = brut.split(/\r?\n/);
+        let html = "";
+        let dansListe = false;
+        let dansCode = false;
+        let bufferParagraphe = [];
+        let bufferCode = [];
+
+        const viderParagraphe = () => {
+          if (bufferParagraphe.length > 0) {
+            html += `<p>${bufferParagraphe.map(formaterInline).join("<br>")}</p>`;
+            bufferParagraphe = [];
+          }
+        };
+
+        for (const ligne of lignes) {
+          const t = ligne.trim();
+
+          if (t.startsWith("```")) {
+            viderParagraphe();
+            if (dansListe) {
+              html += "</ul>";
+              dansListe = false;
+            }
+            if (!dansCode) {
+              dansCode = true;
+              bufferCode = [];
+            } else {
+              const codeEchappe = bufferCode
+                .join("\n")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+              html += `<pre><code>${codeEchappe}</code></pre>`;
+              dansCode = false;
+            }
+            continue;
+          }
+
+          if (dansCode) {
+            bufferCode.push(ligne);
+            continue;
+          }
+
+          if (!t) {
+            viderParagraphe();
+            if (dansListe) {
+              html += "</ul>";
+              dansListe = false;
+            }
+            continue;
+          }
+
+          if (t.startsWith("- ")) {
+            viderParagraphe();
+            if (!dansListe) {
+              html += "<ul>";
+              dansListe = true;
+            }
+            html += `<li>${formaterInline(t.slice(2))}</li>`;
+          } else {
+            if (dansListe) {
+              html += "</ul>";
+              dansListe = false;
+            }
+            bufferParagraphe.push(t);
+          }
+        }
+
+        viderParagraphe();
+        if (dansListe) html += "</ul>";
+        return html;
+      }
+
+      // 1. Chargement initial depuis Supabase
+      const { data, error } = await supabase
+        .from("enonces")
+        .select("contenu_html")
+        .eq("exo_id", EXO_KEY)
+        .maybeSingle();
+
+      if (!error && data && typeof data.contenu_html === "string" && data.contenu_html.length > 0) {
+        appliquerEnonce(data.contenu_html);
+      } else if (wordingEl && textareaEl) {
+        textareaEl.value = wordingEl.innerHTML;
+      }
+
+      // 2. Écoute en temps réel
+      supabase
+        .channel(`enonce-${EXO_KEY}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "enonces",
+            filter: `exo_id=eq.${EXO_KEY}`,
+          },
+          (payload) => {
+            if (payload.new && typeof payload.new.contenu_html === "string") {
+              appliquerEnonce(payload.new.contenu_html);
+              if (etatEl) etatEl.textContent = "Mis à jour en direct";
+            }
+          }
+        )
+        .subscribe();
+
+      // 3. Publication depuis cet ordinateur ou téléphone
+      if (btnPublier && textareaEl) {
+        btnPublier.addEventListener("click", async () => {
+          if (etatEl) etatEl.textContent = "Enregistrement...";
+          const { error: upsertError } = await supabase
+            .from("enonces")
+            .upsert({
+              exo_id: EXO_KEY,
+              contenu_html: texteVersHtml(textareaEl.value),
+              updated_at: new Date().toISOString(),
+            });
+
+          if (etatEl) {
+            etatEl.textContent = upsertError ? "Erreur d'enregistrement" : "Publié !";
+          }
+        });
+      }
+    </script>
   </body>
 </html>
 
