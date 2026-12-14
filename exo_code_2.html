@@ -1,190 +1,586 @@
-(function() {
-    // === 1. NETTOYAGE DES INTERVALLES PRÉCÉDENTS ===
-    let id = window.setInterval(function() {}, 0);
-    while (id--) { window.clearInterval(id); window.clearTimeout(id); }
+<!DOCTYPE html>
+<html class="full" lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <title>P_25: Tri croissant des éléments impairs d&#39;un tableau</title>
+    
+    <link rel="shortcut icon" href="https://schooding-media.ams3.digitaloceanspaces.com/static/images/logo.ico">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.15/dist/summernote-bs4.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-notify/0.2.0/css/bootstrap-notify.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://schooding-media.ams3.digitaloceanspaces.com/static/css/schooding.css?v=1.20">
+    <!-- <link rel="stylesheet" href="https://schooding-media.ams3.digitaloceanspaces.com/static/css/darkmode.css?v=1.16"> -->
+ 
+    <script>var lang="fr";
+    
+    console.log=function(){}
+    
+    setInterval(function(){
+      $(".modal-backdrop").addClass("removable");
+      $(".modal-backdrop").click(function(){
+        //$(this).hide();
+      })
+    }, 1000);
+    </script>
 
-    // === 2. CONFIGURATION DYNAMIQUE ===
-    const displayedName = prompt("Nom à afficher ?", "Paul Clairembault") || "Élève";
-    const numberOfExercises = Math.max(0, parseInt(prompt("Combien d'exercices au total ? (1-12)")) || 0);
+    <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script type="text/javascript" src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>  
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.15/dist/summernote-bs4.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tour/0.12.0/js/bootstrap-tour-standalone.min.js"></script>
+    <script type="text/javascript" src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/vendor/bootstrap-notify.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/css/bootstrap-select.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/js/bootstrap-select.min.js"></script>
+    <script type="text/javascript" src="/jsi18n/"></script>
+    <script type="text/javascript">
+      var skipVisit = true;
+      var skipSubVisit = true;
+    
+      var getFormUrl = "/helpers/getform/";
+      var addTagUrl = "/addtag/";
+      var removeTagUrl = "/removetag/";
+      var deleteUrl = "/delete/";
+      var archiveUrl = "/archive/";
+      var shareUrl = "/give/";
+      var duplicateUrl = "/duplicate/";
+      var unarchiveUrl = "/unarchive/";
+      var addRoleUrl = "/addrole/";
+      var removeRoleUrl = "/removerole/";  
+      var markMessageUrl = "/forum/message/markviewed/12345/";
+      var userId = 19023;
+      var csrfToken = "ZueC2UtNKAO9Fk791lndNAvgCpzpI4LI0duFa9Nlayq4MZ8RO7DWq3j8hMskXhz8";
+      var notificationsUrl = "/notifs/list/12345/";
+      var mailsUrl = "/forum/maillist/12345/";
+      var notifReadUrl = "/notifs/readall/";
+      var deleteNotifsUrl = "/notifs/deleteall/";
+      var deleteNotifUrl = "/notifs/delete/12345/";
+      var showDocUrl = "/documents/show/12345/";
+      var docQuestionsListUrl = "/forum/question/list/doc/12345/";
+      var getTaskUrl = "/tasks/gettask/";
+      var getTaskProgressionUrl = "/tasks/gettaskprogression/";
+    </script>
 
-    const exercisePoints = [];
-    for (let i = 1; i <= numberOfExercises; i++) {
-        let pts = prompt(`Points pour l'ex ${i} ?`, "2");
-        exercisePoints.push(pts + "pts");
-    }
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/lang.js?v=1.14"></script>  
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/storage.js?v=1.1"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/common.tools.js?v=1.45"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/sidebars.js?v=1.4"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/searchfield.js?v=1.1"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/progressbar_autocolor.js?v=1.1"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/base.tour.js?v=1.0"></script>
 
-    // Sélection des QCM
-    const qcmInput = prompt("Quels numéros sont des QCM ? (ex: 2,5,8) - Laissez vide si aucun");
-    const qcmList = qcmInput ? qcmInput.split(',').map(n => parseInt(n.trim())) : [];
+    <script>
+      $(document).ready(function(){
+        updateLang(".langvar", "fr")
+        updateLangHTML(".langvarhtml", "fr")
+      });
+    </script>
 
-    // Réglage du début ("Commence dans") et de la durée de l'épreuve
-    const startInMinutes = Math.max(0, parseFloat(prompt("Commence dans combien de minutes ? (0 = tout de suite)", "0")) || 0);
-    const h = parseInt(prompt("Durée de l'épreuve - Heures ?", "1")) || 0;
-    const m = parseInt(prompt("Durée de l'épreuve - Minutes ?", "30")) || 0;
+    <script>
+      var exerciceId = 4841; 
+      var isStudent = true;
+      var elapsedTimeAtLoad = parseInt(.0);
+      var attempts = parseInt(.0);
+      var currentProgression = parseInt(0.0);
+      var inSession = false;
+      var isHomework = false;
+      var homeworkUnlocked = false;
+      var isHomeworkUnlocker = false;
+      var nextExerciceUrl = null;
+      try {
+        console.log(currentProgression)
+        parent.updateProgressions(exerciceId, currentProgression);
+      } catch (error) { }
 
-    const totalExamSeconds = Math.max(1, (h * 3600) + (m * 60));
-    const startTime = Date.now() + (startInMinutes * 60 * 1000);
-    const endTime = startTime + (totalExamSeconds * 1000);
+      try {
+        setTimeout(() => {
+          document.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "F12",
+            altKey: true
+          }));
+        }, 1000);
+      } catch (error) { }
 
-    // === 3. MISE À JOUR DE L'INTERFACE PARENTE ===
-    const nameSpan = document.querySelector("#time .small i") || document.querySelector("#time .small");
-    if (nameSpan) nameSpan.innerHTML = `<span style="font-style: italic;">${displayedName}</span>`;
+      var sendMessageUrl = "/forum/chat/studentmessage/4841/";
+      var chatHistoryUrl = "/forum/chat/history/4841/19023/12345/";
+      var askForHelpUrl = "/askforhelp/4841";
+      var updateActivityUrl = "/activities/update/";
+    </script> 
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/exercice.tools.js?v=2.06"></script> 
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/documents.tools.js?v=2.22"></script> 
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/chat.js?v=1.2"></script>
+    <link rel="stylesheet" href="https://schooding-media.ams3.digitaloceanspaces.com/static/css/chat.css?v=1.153">
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/activity.js?v=1.35"></script>
+    <link rel="stylesheet" href="https://schooding-media.ams3.digitaloceanspaces.com/static/css/schooding.codingtest.css?v=1.61">
 
-    const navTabs = document.querySelector(".nav-tabs");
-    const preCountdownElement = document.querySelector(".precountdown");
-    const countdownElement = document.querySelector(".countdown");
+    <script>
+      var addFPCUrl = "/codingtest/addforeignerpastedcode/";
+      var updateCodingInfosUrl = '/codingtest/updatecodinginfos/';
+      var submitUrl = "/codingtest/run/";
+      var getTaskUrl = "/tasks/gettask/";
+      var deleteSnippetUrl = "/codingtest/deletesnippet/";
+      var addSnippetUrl = "/codingtest/addsnippet/";
+      var getSnippetUrl = "/codingtest/getsnippet/";
+    </script>
 
-    function activerOnglet(link) {
-        const targetSelector = link.getAttribute("href");
-        if (!targetSelector || !targetSelector.startsWith("#")) return;
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.0.0/viz.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.0.0/full.render.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.2/ace.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.2/ext-language_tools.js"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/codingtest.editor.js?v=1.52"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/codingtest.marker.js?v=1.5"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/codingtest.tour.js?v=1.21"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/image_display.js?v=1.2"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/dot_display.js?v=1.2"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/codingtest.tools.js?v=1.35"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/codingtest.runner.js?v=1.03"></script>
+    <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/codingtest.snippets.js?v=1.2"></script>
 
-        document.querySelectorAll(".nav-tabs .nav-link").forEach(tab => {
-            tab.classList.remove("active");
-            tab.setAttribute("aria-selected", "false");
+    <link rel="stylesheet" href="layout-fix.css">
+    <script src="layout-fix.js" defer></script>
+  </head>
+  <body class="full headless exercise-layout"> 
+    <div class="fixed-top schoodiv" id="navbars"></div>
+    <div id="leftSidebar" class="leftsidebar fitToBottom deployable schoodiv">
+      <div class="sidebuttonbar minimizable ml-1">
+        <div class="btn btn-circle btn-outline-dark deployer mt-1"><span class="material-icons">arrow_left</span></div>
+        <div class="btn btn-primary verticaltext mt-1 wordingCard partialminimizer" data-target="#wordingCard">Enoncé</div>
+        <div class="btn btn-secondary verticaltext mt-1 toolsCard partialminimizer" data-target="#toolsCard" style="display:none">Outils</div>
+        <div class="btn btn-success verticaltext mt-1 gradeCard partialminimizer" data-target="#gradeCard" style="display:none">Notation</div>
+        <div class="btn btn-info verticaltext mt-1 lastresultcontainer partialminimizer" data-target="#lastresultcontainer" style="display:none">Dernier résultat</div>
+      </div>
+      <div class="splitbar minimizable"></div>
+      <div id="leftSidebarContent" class="minimizable fitToBottom vflexcontainer">
+        <div id="wordingCol" class="fitToBottom d-flex flex-column">
+          <div class="card partialminimizable mb-2 mt-2 wordingCard minflexitem text-justify" id="wordingCard">
+            <div class="bg-primary card-header text-light">
+              <button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button>
+              <h5>Enoncé</h5>
+            </div>
+            <div tabindex="0" class="card-body yscroller wording" id="wording" aria-labelledby="wording">
+              <h5 class="langvarhtml">$TR$fr Tri croissant des éléments impairs d'un tableau</h5>
+              <div class="langvarhtml">$TR$fr <p></p><p class="MsoNormal">Créer une méthode C# nommée TriIndexImpair qui reçoit en paramètre un tableau d’entiers et qui trie les <strong><span style='font-family:"Calibri",sans-serif;'>éléments localisés dans les index impairs</span></strong> du tableau dans <strong><span style='font-family:"Calibri",sans-serif;'>l’ordre croissant</span></strong> tout en laissant les <strong><span style='font-family:"Calibri",sans-serif;'>éléments sur les index pairs</span></strong> inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'>Si le <b>tableau</b> est </span><span style='font-size:10.0pt;font-family:"Courier New";'>null</span><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'> ou vide on <span></span>affiche </span><span style='font-size:10.0pt;font-family:"Courier New";'>"Tableau null ou vide"</span><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'><br/></span></li><li>Exemple: Si le tableau reçu en paramètre est {3,7,6,8,9,4,2,0} alors le tableau résultat du tri est {3,0,6,4,9,7,2,8}.</li></ul><p><span style='font-family: "Times New Roman", serif;'>Votre programme démarre à la </span><span style='font-family: "Times New Roman", serif;background-color: rgb(255, 255, 0);'>ligne 51</span><span style='font-family: "Times New Roman", serif;'> du programme principal (cette information est utile lors de la phase de compilation pour désigner la ligne indiquant une erreur de compilation)</span></p></div>
+              <div class="langvarhtml"></div>
+              <div id="specWording"></div>
+            </div>
+            <div id="editeur-enonce" style="display: none; padding: 10px; border-top: 1px solid #ddd; background: #f8f9fa;">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <small class="font-weight-bold text-dark">Édition rapide de l'énoncé (exo_4841)</small>
+                <button type="button" id="btn-fermer-editeur" class="btn btn-sm btn-light py-0 px-2">×</button>
+              </div>
+              <textarea id="champ-enonce" rows="6" class="form-control form-control-sm mb-2" placeholder="Coller ici le texte ou le HTML de l'énoncé..."></textarea>
+              <div class="d-flex justify-content-between align-items-center">
+                <small id="etat-synchro" class="text-muted"></small>
+                <button type="button" id="btn-publier" class="btn btn-sm btn-primary">Publier</button>
+              </div>
+            </div>
+          </div>
+          <div class="card partialminimizable mb-2 mt-2 toolsCard minflexitem text-justify wording" id="toolsCard" style="display:none">
+            <div class="card-header text-white bg-secondary">
+              <button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button>
+              <h5>Outils</h5>
+            </div>
+            <div tabindex="0" class="card-body yscroller" id="tools" aria-labelledby="tools"></div>
+          </div>
+          <div class="card partialminimizable mb-2 mt-2 gradeCard minflexitem text-justify" id="gradeCard" style="display:none">
+            <div class="card-header text-white bg-success">
+              <div class="btn-group float-right">
+                <a href="/codingtest/lastresult/4841/123456789/" id="previousStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant précédent"><span class='material-icons'>skip_previous</span></a>
+                <a href="/codingtest/lastresult/4841/123456789/" id="nextStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant suivant"><span class='material-icons'>skip_next</span></a>
+              </div>
+              <h5>Notation
+                <div class="btn-group">
+                  <button class="btn-outline-light btn btn-sm" data-toggle="tooltip" title="Tout valider" onclick="setAllgrades(100)"><span class='material-icons'>check</span></button>
+                  <button class="btn-outline-dark btn btn-sm" data-toggle="tooltip" title="Tout invalider" onclick="setAllgrades(0)"><span class='material-icons'>cancel</span></button>
+                </div>
+              </h5>
+            </div>
+            <div class="card-body list-group yscroller" id="gradelist" aria-labelledby="gradelist"></div>
+          </div>
+          <div class="card partialminimizable mb-2 mt-2 lastresultcontainer minflexitem" id="lastresultcontainer" style="display:none">
+            <div class="card-header text-white bg-info">
+              <button class="btn-default btn btn-sm fullscreen-btn float-right" data-toggle="tooltip" title="Mode plein écran"><span class='material-icons'>fullscreen</span></button>
+              <h5>Dernier résultat</h5>
+            </div>
+            <div tabindex="0" class="card-body p-0 yscroller" id="lastresult" aria-labelledby="lastresult">
+              <div id="progressContent" class="bg-white fullscreen-small fullscreen-content">
+                <h2>En cours d'évaluation</h2>
+                <div id="progressContentBody"></div>
+                <button class="btn btn-secondary float-right m-2 fullscreen-btn">Revenir à l'exercice</button>
+              </div>
+              <div id="resultContent" class="bg-white fullscreen-large fullscreen-content" style="display: flex;flex-direction:column;">
+                <h2 class="only-fullscreen mt-2 mb-2"><img id='gifplace' style="height:100px;border-radius:10px;margin-right:10px;"><span id="resultContentTitle"></span></h2>
+                <div id="resultContentBody" class="list-group" style="flex: 1 0;"></div>
+                <div id="resultContentFooter" class="success-actions-bar only-fullscreen">
+                  <div class="float-right m-2" id="resultModal">
+                    <button class="btn btn-secondary fullscreen-btn">Revenir à l'exercice</button>
+                    <button class="modal-okbutton btn fullscreen-btn btn-primary ml-2">Réessayer</button>
+                  </div>
+                </div>
+              </div>
+              <div id="messageContent" class="bg-white fullscreen-small fullscreen-content">
+                <h2 id="messageContentTitle"></h2>
+                <div id="messageContentBody"></div>
+                <button class="btn btn-secondary float-right m-2 fullscreen-btn">Revenir à l'exercice</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="minimizedsidebar ml-1 mt-1">
+        <div class="btn minimizer btn-circle btn-outline-dark"><span class="material-icons">arrow_right</span></div>
+        <div class="btn btn-primary verticaltext mt-1 wordingCard partialminimizer" data-target="#wordingCard">Enoncé</div>
+        <div class="btn btn-secondary verticaltext mt-1 toolsCard partialminimizer" data-target="#toolsCard" style="display:none">Outils</div>
+        <div class="btn btn-success verticaltext mt-1 gradeCard partialminimizer" data-target="#gradeCard" style="display:none">Notation</div>
+        <div class="btn btn-info verticaltext mt-1 lastresultcontainer partialminimizer" data-target="#lastresultcontainer" style="display:none">Dernier résultat</div>
+      </div>
+    </div>
+    <div id="rightSidebar" class="rightsidebar schoodiv fitToBottom deployable">
+      <div class="sidebuttonbar minimizable float-right ml-2 mr-1">
+        <div class="btn btn-circle btn-outline-dark deployer mt-1"><span class="material-icons">arrow_right</span></div>
+        <div class="btn btn-success btn-circle mt-1 helpchat partialminimizer" data-target="#chatCard" style="display:none"><span class="material-icons">chat</span></div>
+      </div>
+      <div class="splitbar minimizable"></div>
+      <div id="rightSidebarContent" class="minimizable fitToBottom vflexcontainer">
+        <div class="card partialminimizable nomax chatCard mt-2 flexitem mb-2 helpchat" id="chatCard">
+          <div class="card-header bg-success text-white" aria-controls="chat">
+            <h5 data-toggle="collapse" data-target="#chat" aria-expanded="true"><span class="material-icons">chat</span>&nbsp;Chat Enseignant</h5>
+          </div>
+          <div tabindex="0" class="card-body collapse show" id="chat" aria-labelledby="chat" style="padding: 0;min-height:20vh; display:flex;"></div>
+        </div>
+        <script type="text/javascript">
+          $(document).ready(()=>{
+            createChat($("#chat"),"flex-grow: 1" );
+            checkChatAvailable();
+          });
+        </script>
+      </div>
+      <div class="minimizedsidebar mt-1 mr-1 float-right">
+        <div class="btn btn-circle minimizer btn-outline-dark"><span class="material-icons">arrow_left</span></div>
+        <div class="btn btn-success btn-circle mt-1 helpchat partialminimizer" data-target="#chatCard" style="display:none"><span class="material-icons">chat</span></div>
+      </div>
+    </div>
+    <div id="mainContainer" class="main schoodiv fitToBottom">
+      <div class="fitToBottom">
+        <div class="fitToBottom mt-2 mb-1" id="idecontainer">
+          <div class="alert alert-info" role="alert">Exercice non commencé</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let ide;
+      function initCodingTestIDE(fontSize, theme, code, aceMode){
+        ide = generateIDE($("#idecontainer"), "");
+        ide.setFontSize(fontSize);
+        ide.setTheme(theme);
+        ide.setContent(code);
+        ide.setLanguage(aceMode);
+        $("#evalBtnGroup").detach().prependTo("#idecontainer .tab-content");
+      }
+
+      //ide
+      initCodingTestIDE(16, "chrome", "", "csharp")
+
+      // tools generation
+      $(".toolsCard").hide();
+
+      //snippets manager
+      var snippetsManager = generateSnippetsManager(function (code) {
+        ide.insertCode(code);
+      }, function () {
+        return ide.getSelectedText();
+      });
+      
+      ide.appendToToolbar(snippetsManager.content);
+      snippetsManager.setLanguage(9);
+
+      //reset solution button
+      var resetBtn = generateButtonMaterial("btn-danger btn-sm resetBtn", "delete");
+      resetBtn = $(resetBtn);
+      resetBtn.click(function () {
+        confirm("Vous êtes sur le point de réinitialiser cet exercice. <p><b> C'EST IRRÉVERSIBLE! </b></p><p> Voulez-vous continuer? </p>", function () {
+          $.post({
+            url: "/exercice/reinit/",
+            data: {
+              exercice: 4841,
+              student: 19023,
+              language: current_language_id
+            },
+            success: function (json) {
+              location.reload();
+            }  
+          });
         });
-        link.classList.remove("disabled");
-        link.classList.add("active");
-        link.setAttribute("aria-selected", "true");
+      });
+      ide.prependToRightToolbar(resetBtn);
 
-        document.querySelectorAll("#exoTabContent .tab-pane").forEach(pane => {
-            pane.classList.remove("show", "active");
-        });
-        const targetPane = document.querySelector(targetSelector);
-        if (targetPane) {
-            targetPane.classList.add("show", "active");
+      //submit button
+      var hasFirstSubmitted = false;
+
+      function allowToSubmitAgain() {
+        hasFirstSubmitted = false;
+      }
+
+      var runBtn = $('<button class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>');
+
+      function submit() {
+        if (!ide.hasChanged() && hasFirstSubmitted) {
+          showContent("resultContent", true);      
+          return;
         }
-    }
 
-    function initExercises() {
-        if (!navTabs) return;
-        navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
-            const exoNum = i + 1;
-            if (i < numberOfExercises) {
-                link.classList.remove("disabled");
-                link.removeAttribute("disabled");
-                link.removeAttribute("aria-disabled");
-                link.style.display = "inline-block";
-                link.style.cursor = "pointer";
-                link.style.pointerEvents = "auto";
-                link.style.opacity = "1";
-                link.setAttribute("data-toggle", "tab");
+        if (runBtn.prop('disabled')) {
+          showContent("resultContent",true);      
+          return;
+        }
+        hasFirstSubmitted = isStudent;
+        ide.resetChange();
+        runBtn.prop('disabled', true);
+        submitCode(ide.getContent(), 4841, 9 );
+        setExerciceCountDown(10);
+      }
 
-                // Mise à jour du texte "Ex X"
-                link.childNodes.forEach(n => {
-                    if (n.nodeType === 3 && n.textContent.includes('Ex')) n.textContent = ` Ex ${exoNum}`;
-                });
+      runBtn.click(function () {
+        submit();
+      });
+      ide.appendToFooter(runBtn);
 
-                // Mise à jour des points
-                if (link.querySelector("small")) link.querySelector("small").textContent = exercisePoints[i];
+      new CodeMarker(ide, userId, exerciceId, 123);
 
-                // Icône dynamique : Case à cocher pour QCM, Code pour les autres
-                const icon = link.querySelector(".material-icons");
-                if (icon) {
-                    icon.textContent = qcmList.includes(exoNum) ? "check_box" : "code";
-                }
+      $(window).on('beforeunload', function () {
+        if (ide.hasChanged()) return "sur?";
+      });
+
+      $(document).ready(function () {
+        ide.resize();
+      });
+
+      $('#lastresultcontainer .fullscreen-btn').click(function (e) {
+        e.stopPropagation();
+        $('#lastresult').toggleClass("fullscreen");
+      });
+      $('#toolsCard .fullscreen-btn').click(function (e) {
+        e.stopPropagation();
+        $('#toolsCard').toggleClass("fullscreen");
+      });
+      $('#wordingCard .fullscreen-btn').click(function (e) {
+        e.stopPropagation();
+        $('#wordingCard').toggleClass("fullscreen");
+      });
+      $(document).keyup(function(e) {
+        console.log(e);
+        if (e.key === "Escape") { 
+          $('#lastresult').removeClass("fullscreen");
+          e.stopPropagation();
+        }
+      });
+      $('#lastresult').click(function (e) {
+        console.log(e)
+        if(e.target == e.currentTarget){
+          e.stopPropagation();
+          $('#lastresult').removeClass("fullscreen");
+        }
+      });
+    </script>
+
+    <script type="module">
+      import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+      const SUPABASE_URL = "https://wafbjdnvrtvycinfqtce.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_E46kVVrGeNIQMQMhuaLxBA_LU6Cf53O";
+      const EXO_KEY = "exo_4841";
+
+      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+      const wordingEl = document.getElementById("wording");
+      const textareaEl = document.getElementById("champ-enonce");
+      const btnPublier = document.getElementById("btn-publier");
+      const btnFermer = document.getElementById("btn-fermer-editeur");
+      const editeurBox = document.getElementById("editeur-enonce");
+      const etatEl = document.getElementById("etat-synchro");
+
+      function basculerEditeur(forcerEtat) {
+        if (!editeurBox) return;
+        const visible = typeof forcerEtat === "boolean"
+          ? forcerEtat
+          : editeurBox.style.display === "none";
+        editeurBox.style.display = visible ? "block" : "none";
+      }
+
+      if (btnFermer) {
+        btnFermer.addEventListener("click", () => basculerEditeur(false));
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+          e.preventDefault();
+          basculerEditeur();
+        }
+      });
+
+      let taps = [];
+      if (wordingEl) {
+        wordingEl.addEventListener("click", () => {
+          const maintenant = Date.now();
+          taps = taps.filter((t) => maintenant - t < 900);
+          taps.push(maintenant);
+          if (taps.length >= 4) {
+            taps = [];
+            basculerEditeur();
+          }
+        });
+      }
+
+      function appliquerEnonce(html) {
+        if (!wordingEl) return;
+        wordingEl.innerHTML = html;
+        if (textareaEl && document.activeElement !== textareaEl) {
+          textareaEl.value = html;
+        }
+      }
+
+      function texteVersHtml(texte) {
+        const brut = texte.trim();
+        if (!brut) return "";
+
+        if (/^<(h[1-6]|p|div|ul|ol|pre|blockquote)\b/i.test(brut)) {
+          return brut;
+        }
+
+        const formaterInline = (s) =>
+          s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/`([^`]+)`/g, "<code>\$1</code>")
+            .replace(/\*\*([^*]+)\*\*/g, "<strong>\$1</strong>");
+
+        const lignes = brut.split(/\r?\n/);
+        let html = "";
+        let dansListe = false;
+        let dansCode = false;
+        let bufferParagraphe = [];
+        let bufferCode = [];
+
+        const viderParagraphe = () => {
+          if (bufferParagraphe.length > 0) {
+            html += `<p>${bufferParagraphe.map(formaterInline).join("<br>")}</p>`;
+            bufferParagraphe = [];
+          }
+        };
+
+        for (const ligne of lignes) {
+          const t = ligne.trim();
+
+          if (t.startsWith("```")) {
+            viderParagraphe();
+            if (dansListe) {
+              html += "</ul>";
+              dansListe = false;
+            }
+            if (!dansCode) {
+              dansCode = true;
+              bufferCode = [];
             } else {
-                link.style.display = "none";
+              const codeEchappe = bufferCode
+                .join("\n")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+              html += `<pre><code>${codeEchappe}</code></pre>`;
+              dansCode = false;
             }
+            continue;
+          }
+
+          if (dansCode) {
+            bufferCode.push(ligne);
+            continue;
+          }
+
+          if (!t) {
+            viderParagraphe();
+            if (dansListe) {
+              html += "</ul>";
+              dansListe = false;
+            }
+            continue;
+          }
+
+          if (t.startsWith("- ")) {
+            viderParagraphe();
+            if (!dansListe) {
+              html += "<ul>";
+              dansListe = true;
+            }
+            html += `<li>${formaterInline(t.slice(2))}</li>`;
+          } else {
+            if (dansListe) {
+              html += "</ul>";
+              dansListe = false;
+            }
+            bufferParagraphe.push(t);
+          }
+        }
+
+        viderParagraphe();
+        if (dansListe) html += "</ul>";
+        return html;
+      }
+
+      // 1. Chargement initial depuis Supabase
+      const { data, error } = await supabase
+        .from("enonces")
+        .select("contenu_html")
+        .eq("exo_id", EXO_KEY)
+        .maybeSingle();
+
+      if (!error && data && typeof data.contenu_html === "string" && data.contenu_html.length > 0) {
+        appliquerEnonce(data.contenu_html);
+      } else if (wordingEl && textareaEl) {
+        textareaEl.value = wordingEl.innerHTML;
+      }
+
+      // 2. Écoute en temps réel
+      supabase
+        .channel(`enonce-${EXO_KEY}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "enonces",
+            filter: `exo_id=eq.${EXO_KEY}`,
+          },
+          (payload) => {
+            if (payload.new && typeof payload.new.contenu_html === "string") {
+              appliquerEnonce(payload.new.contenu_html);
+              if (etatEl) etatEl.textContent = "Mis à jour en direct";
+            }
+          }
+        )
+        .subscribe();
+
+      // 3. Publication depuis cet ordinateur ou téléphone
+      if (btnPublier && textareaEl) {
+        btnPublier.addEventListener("click", async () => {
+          if (etatEl) etatEl.textContent = "Enregistrement...";
+          const { error: upsertError } = await supabase
+            .from("enonces")
+            .upsert({
+              exo_id: EXO_KEY,
+              contenu_html: texteVersHtml(textareaEl.value),
+              updated_at: new Date().toISOString(),
+            });
+
+          if (etatEl) {
+            etatEl.textContent = upsertError ? "Erreur d'enregistrement" : "Publié !";
+          }
         });
-    }
-
-    initExercises();
-
-    // Capture en phase de capture pour passer avant les autres scripts qui bloquent les onglets
-    document.addEventListener("click", (e) => {
-        const link = e.target.closest(".nav-tabs .nav-link");
-        if (!link) return;
-        if (link.classList.contains("nav-exo") && link.style.display === "none") return;
-
-        link.classList.remove("disabled");
-        link.style.pointerEvents = "auto";
-        if (link.getAttribute("href") && link.getAttribute("href").startsWith("#")) {
-            e.preventDefault();
-            e.stopPropagation();
-            activerOnglet(link);
-        }
-    }, true);
-
-    // === 4. LOGIQUES DE COULEUR & CHRONO ===
-    function formatChrono(remainingSeconds) {
-        const sec = Math.max(0, Math.floor(remainingSeconds));
-        const hours = Math.floor(sec / 3600);
-        const mins = Math.floor((sec % 3600) / 60);
-        const secs = sec % 60;
-
-        const mm = mins.toString().padStart(2, '0');
-        const ss = secs.toString().padStart(2, '0');
-
-        // Dès qu'il reste moins d'une heure, le "0h" disparaît et on garde minutes + secondes
-        if (hours > 0) {
-            return `${hours}h ${mm}m ${ss}s`;
-        }
-        return `${mm}m ${ss}s`;
-    }
-
-    function render() {
-        const now = Date.now();
-
-        // Garde les exercices cliquables même si d'autres scripts tentent de rajouter "disabled"
-        if (navTabs) {
-            navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
-                if (i < numberOfExercises) {
-                    link.classList.remove("disabled");
-                    link.removeAttribute("disabled");
-                    link.style.pointerEvents = "auto";
-                }
-            });
-        }
-
-        // A. Couleur de la barre (Heure réelle / 10000)
-        const timeHue = (now / 10000) % 360;
-        const navColor = `hsl(${timeHue}, 100%, 30%)`;
-        const activeColor = `hsl(${timeHue}, 100%, 40%)`;
-
-        if (navTabs) {
-            navTabs.style.backgroundColor = navColor;
-            navTabs.querySelectorAll(".nav-link").forEach(link => {
-                link.style.setProperty("background-color", link.classList.contains("active") ? activeColor : navColor, "important");
-            });
-        }
-
-        if (countdownElement) {
-            countdownElement.style.color = "white";
-            countdownElement.style.backgroundColor = "transparent";
-        }
-
-        // Phase 1 : Avant le début de l'épreuve (exercices déjà cliquables)
-        if (now < startTime) {
-            const beforeRemaining = (startTime - now) / 1000;
-            if (preCountdownElement) {
-                preCountdownElement.style.display = "";
-                preCountdownElement.textContent = "Commence dans : ";
-            }
-            if (countdownElement) {
-                countdownElement.innerText = formatChrono(beforeRemaining);
-            }
-            requestAnimationFrame(render);
-            return;
-        }
-
-        // Phase 2 : Pendant l'épreuve
-        const diff = endTime - now;
-        const remaining = Math.max(0, Math.floor(diff / 1000));
-
-        if (preCountdownElement) {
-            preCountdownElement.style.display = "none";
-        }
-
-        if (countdownElement) {
-            countdownElement.innerText = formatChrono(remaining);
-        }
-
-        if (diff > 0) {
-            requestAnimationFrame(render);
-        } else {
-            if (countdownElement) countdownElement.innerText = "Temps écoulé !";
-        }
-    }
-
-    render();
-})();
+      }
+    </script>
+  </body>
+</html>
