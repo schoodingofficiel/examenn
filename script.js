@@ -1,6 +1,6 @@
 (function() {
     // === 2. CONFIGURATION DYNAMIQUE ===
-    const displayedName = prompt("Nom à afficher ?", "Paul Clairembault") || "Élève";
+    const displayedName = prompt("Nom à afficher ?", "") || "Élève";
     const numberOfExercises = Math.max(0, parseInt(prompt("Combien d'exercices au total ? (1-12)")) || 0);
 
     const exercisePoints = [];
