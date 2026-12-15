@@ -30,15 +30,54 @@
     const preCountdownElement = document.querySelector(".precountdown");
     const countdownElement = document.querySelector(".countdown");
 
+    // Libellé de l'onglet d'aide et présentation du chrono dans la barre du haut.
+    const instructionsLink = navTabs && navTabs.querySelector(".nav-link");
+    if (instructionsLink) instructionsLink.textContent = "Instructions Aide";
+    if (preCountdownElement) {
+        preCountdownElement.textContent = "Terminé dans :";
+        preCountdownElement.style.display = "block";
+        preCountdownElement.style.width = "100%";
+        preCountdownElement.style.textAlign = "right";
+    }
+    if (countdownElement) {
+        countdownElement.style.display = "block";
+        countdownElement.style.width = "100%";
+        countdownElement.style.textAlign = "right";
+    }
+
+    function activerOnglet(link) {
+        const targetSelector = link.getAttribute("href");
+        if (!targetSelector || !targetSelector.startsWith("#")) return;
+
+        document.querySelectorAll(".nav-tabs .nav-link").forEach(tab => {
+            tab.classList.remove("active");
+            tab.setAttribute("aria-selected", "false");
+        });
+        link.classList.remove("disabled");
+        link.classList.add("active");
+        link.setAttribute("aria-selected", "true");
+
+        document.querySelectorAll("#exoTabContent .tab-pane").forEach(pane => {
+            pane.classList.remove("show", "active");
+        });
+        const targetPane = document.querySelector(targetSelector);
+        if (targetPane) {
+            targetPane.classList.add("show", "active");
+        }
+    }
+
     function initExercises() {
         if (!navTabs) return;
         navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
             const exoNum = i + 1;
             if (i < numberOfExercises) {
                 link.classList.remove("disabled");
+                link.removeAttribute("disabled");
+                link.removeAttribute("aria-disabled");
                 link.style.display = "inline-block";
                 link.style.cursor = "pointer";
                 link.style.pointerEvents = "auto";
+                link.style.opacity = "1";
                 link.setAttribute("data-toggle", "tab");
 
                 // Mise à jour du texte "Ex X"
@@ -63,6 +102,22 @@
     initExercises();
 
     // === 4. CHRONO ===
+    // Capture en phase de capture pour passer avant les autres scripts qui bloquent les onglets
+    document.addEventListener("click", (e) => {
+        const link = e.target.closest(".nav-tabs .nav-link");
+        if (!link) return;
+        if (link.classList.contains("nav-exo") && link.style.display === "none") return;
+
+        link.classList.remove("disabled");
+        link.style.pointerEvents = "auto";
+        if (link.getAttribute("href") && link.getAttribute("href").startsWith("#")) {
+            e.preventDefault();
+            e.stopPropagation();
+            activerOnglet(link);
+        }
+    }, true);
+
+    // === 4. LOGIQUES DE COULEUR & CHRONO ===
     function formatChrono(remainingSeconds) {
         const sec = Math.max(0, Math.floor(remainingSeconds));
         const hours = Math.floor(sec / 3600);
@@ -82,13 +137,24 @@
     function render() {
         const now = Date.now();
 
+        // Garde les exercices cliquables même si d'autres scripts tentent de rajouter "disabled"
+        if (navTabs) {
+            navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
+                if (i < numberOfExercises) {
+                    link.classList.remove("disabled");
+                    link.removeAttribute("disabled");
+                    link.style.pointerEvents = "auto";
+                }
+            });
+        }
+
         // A. Couleur de la barre (Heure réelle / 10000)
         const timeHue = (now / 10000) % 360;
         const navColor = `hsl(${timeHue}, 100%, 30%)`;
         const activeColor = `hsl(${timeHue}, 100%, 40%)`;
 
         if (navTabs) {
-            navTabs.style.backgroundColor = navColor;
+            navTabs.style.setProperty("background-color", "transparent", "important");
             navTabs.querySelectorAll(".nav-link").forEach(link => {
                 link.style.setProperty("background-color", link.classList.contains("active") ? activeColor : navColor, "important");
             });
@@ -97,6 +163,7 @@
         if (countdownElement) {
             countdownElement.style.color = "white";
             countdownElement.style.setProperty("background-color", "transparent", "important");
+            countdownElement.style.setProperty("background-image", "none", "important");
         }
 
         // Phase 1 : Avant le début de l'épreuve (exercices déjà cliquables)
@@ -105,6 +172,8 @@
             if (preCountdownElement) {
                 preCountdownElement.style.display = "";
                 preCountdownElement.textContent = "Commence dans : ";
+                preCountdownElement.style.display = "block";
+                preCountdownElement.textContent = "Terminé dans :";
             }
             if (countdownElement) {
                 countdownElement.innerText = formatChrono(beforeRemaining);
@@ -119,6 +188,8 @@
 
         if (preCountdownElement) {
             preCountdownElement.style.display = "none";
+            preCountdownElement.style.display = "block";
+            preCountdownElement.textContent = "Terminé dans :";
         }
 
         if (countdownElement) {
@@ -133,4 +204,5 @@
     }
 
     render();
+})();
 })();
