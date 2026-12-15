@@ -45,7 +45,9 @@
         instructionsTab.style.setProperty("display", "inline-block", "important");
         instructionsTab.style.setProperty("order", "-1", "important");
         instructionsTab.style.cursor = "pointer";
-        instructionsTab.innerHTML = "Instructions<br>et Aide";
+        instructionsTab.style.verticalAlign = "middle";
+        instructionsTab.style.lineHeight = "1.2";
+        instructionsTab.innerHTML = "Instructions<br>Aide";
     }
 
     function initExercises() {
