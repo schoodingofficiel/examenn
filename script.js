@@ -22,25 +22,60 @@
     const startTime = Date.now() + (startInMinutes * 60 * 1000);
     const endTime = startTime + (totalExamSeconds * 1000);
 
-    // === 3. MISE À JOUR DE L'INTERFACE PARENTE ===
+  // === 3. MISE À JOUR DE L'INTERFACE PARENTE ===
     const timeBox = document.getElementById("time");
-    if (timeBox) {
-        timeBox.style.display = "flex";
-        timeBox.style.flexDirection = "column";
-        timeBox.style.justifyContent = "center";
-        timeBox.style.alignItems = "flex-end";
-        timeBox.style.lineHeight = "1.15";
-    }
-
-    const nameSpan = document.querySelector("#time .small i") || document.querySelector("#time .small");
-    if (nameSpan) nameSpan.innerHTML = `<span style="font-style: italic;">${displayedName}</span>`;
-
+    const nameContainer = document.querySelector("#time .small");
+    const nameSpan = document.querySelector("#time .small i") || nameContainer;
     const navTabs = document.querySelector(".nav-tabs");
     const instructionsTab = document.getElementById("itab");
     const preCountdownElement = document.querySelector(".precountdown");
     const countdownElement = document.querySelector(".countdown");
 
-    // Force "Instructions et Aide" visible tout en haut à gauche
+    if (timeBox) {
+        timeBox.style.setProperty("display", "flex", "important");
+        timeBox.style.setProperty("flex-direction", "column", "important");
+        timeBox.style.setProperty("justify-content", "center", "important");
+        timeBox.style.setProperty("align-items", "flex-end", "important");
+        timeBox.style.setProperty("text-align", "right", "important");
+        timeBox.style.setProperty("padding-right", "10px", "important");
+        timeBox.style.setProperty("line-height", "1.15", "important");
+        timeBox.style.setProperty("color", "white", "important");
+    }
+
+    if (nameContainer) {
+        nameContainer.style.setProperty("font-size", "12px", "important");
+        nameContainer.style.setProperty("line-height", "1.1", "important");
+        nameContainer.style.setProperty("margin-bottom", "1px", "important");
+        nameContainer.style.setProperty("opacity", "0.95", "important");
+    }
+
+    if (nameSpan) {
+        nameSpan.innerHTML = `<span style="font-style: italic; font-size: 12px;">${displayedName}</span>`;
+    }
+
+    if (preCountdownElement) {
+        preCountdownElement.style.setProperty("display", "block", "important");
+        preCountdownElement.style.setProperty("font-style", "normal", "important");
+        preCountdownElement.style.setProperty("font-size", "13.5px", "important");
+        preCountdownElement.style.setProperty("font-weight", "400", "important");
+        preCountdownElement.style.setProperty("line-height", "1.2", "important");
+        preCountdownElement.style.setProperty("margin", "0", "important");
+        preCountdownElement.style.setProperty("color", "white", "important");
+    }
+
+    if (countdownElement) {
+        countdownElement.style.setProperty("display", "block", "important");
+        countdownElement.style.setProperty("font-style", "normal", "important");
+        countdownElement.style.setProperty("font-size", "15.5px", "important");
+        countdownElement.style.setProperty("font-weight", "500", "important");
+        countdownElement.style.setProperty("line-height", "1.2", "important");
+        countdownElement.style.setProperty("margin", "0", "important");
+        countdownElement.style.setProperty("color", "white", "important");
+        countdownElement.style.setProperty("background-color", "transparent", "important");
+        countdownElement.style.setProperty("background", "transparent", "important");
+    }
+
+    // Force "Instructions / Aide" visible tout en haut à gauche
     if (instructionsTab) {
         instructionsTab.style.setProperty("display", "inline-block", "important");
         instructionsTab.style.setProperty("order", "-1", "important");
