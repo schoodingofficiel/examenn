@@ -56,7 +56,7 @@
     if (preCountdownElement) {
         preCountdownElement.style.setProperty("display", "block", "important");
         preCountdownElement.style.setProperty("font-style", "normal", "important");
-        preCountdownElement.style.setProperty("font-size", "13.5px", "important");
+        preCountdownElement.style.setProperty("font-size", "15px", "important");
         preCountdownElement.style.setProperty("font-weight", "400", "important");
         preCountdownElement.style.setProperty("line-height", "1.2", "important");
         preCountdownElement.style.setProperty("margin", "0", "important");
