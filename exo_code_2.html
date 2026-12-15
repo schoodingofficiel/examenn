@@ -348,6 +348,75 @@
         submit();
       });
       ide.appendToFooter(runBtn);
+      function simulerEvaluation() {
+      const $lastResult = $('#lastresult');
+      const $progress = $('#progressContent');
+      const $result = $('#resultContent');
+      const $message = $('#messageContent');
+
+      // Prépare la barre de progression dans #progressContent
+      let $barWrap = $('#simProgressWrap');
+      if (!$barWrap.length) {
+        $barWrap = $(`
+          <div id="simProgressWrap" class="progress my-3" style="height: 22px;">
+            <div id="simProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                 role="progressbar" style="width: 10%;"></div>
+          </div>
+        `);
+        $('#progressContentBody').after($barWrap);
+      }
+      const $bar = $('#simProgressBar');
+      $bar.css('width', '15%');
+
+      $message.hide();
+      $result.hide();
+      $progress.show();
+      $lastResult.addClass('fullscreen');
+
+      let pct = 15;
+      const timer = setInterval(() => {
+        pct = Math.min(100, pct + 28);
+        $bar.css('width', pct + '%');
+        if (pct >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            $progress.hide();
+            $('#resultContentTitle').text('50% des tests passent...');
+            $('#resultContentBody').html(`
+              <div class="list-group-item d-flex justify-content-between align-items-center text-success">
+                <span>Compilation</span>
+                <span class="material-icons">check_circle</span>
+              </div>
+              <div class="list-group-item d-flex justify-content-between align-items-center text-success">
+                <span>Test 1 : Cas nominal</span>
+                <span class="material-icons">check_circle</span>
+              </div>
+              <div class="list-group-item p-3">
+                <div class="d-flex justify-content-between align-items-center text-danger mb-2">
+                  <strong>Test 2 : Cas limites</strong>
+                  <span class="material-icons">cancel</span>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="font-weight-bold mb-1">Sortie console</div>
+                    <textarea class="form-control bg-secondary text-white" rows="8" readonly>Exemple de sortie obtenue...</textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="font-weight-bold mb-1">Sortie attendue</div>
+                    <textarea class="form-control bg-secondary text-white" rows="8" readonly>Exemple de sortie attendue...</textarea>
+                  </div>
+                </div>
+              </div>
+            `);
+            $result.css('display', 'flex').show();
+          }, 250);
+        }
+      }, 300);
+    }
+
+    function submit() {
+      simulerEvaluation();
+    }
 
       new CodeMarker(ide, userId, exerciceId, 123);
 
