@@ -30,17 +30,6 @@
     const preCountdownElement = document.querySelector(".precountdown");
     const countdownElement = document.querySelector(".countdown");
 
-    // Supprime uniquement le mot « et » du libellé, en conservant la structure et le lien.
-    const instructionsLink = navTabs && Array.from(navTabs.querySelectorAll(".nav-link"))
-        .find(link => /instructions/i.test(link.textContent));
-    if (instructionsLink) {
-        instructionsLink.childNodes.forEach(node => {
-            if (node.nodeType === Node.TEXT_NODE) {
-                node.textContent = node.textContent.replace(/\bet\s+/i, "");
-            }
-        });
-    }
-
     function initExercises() {
         if (!navTabs) return;
         navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
@@ -114,8 +103,8 @@
         if (now < startTime) {
             const beforeRemaining = (startTime - now) / 1000;
             if (preCountdownElement) {
-                preCountdownElement.style.display = "block";
-                preCountdownElement.textContent = "Terminé dans :";
+                preCountdownElement.style.display = "";
+                preCountdownElement.textContent = "Commence dans : ";
             }
             if (countdownElement) {
                 countdownElement.innerText = formatChrono(beforeRemaining);
@@ -129,8 +118,7 @@
         const remaining = Math.max(0, Math.floor(diff / 1000));
 
         if (preCountdownElement) {
-            preCountdownElement.style.display = "block";
-            preCountdownElement.textContent = "Terminé dans :";
+            preCountdownElement.style.display = "none";
         }
 
         if (countdownElement) {
