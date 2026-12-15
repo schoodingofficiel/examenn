@@ -1,5 +1,5 @@
 (function() {
-// === 2. CONFIGURATION DYNAMIQUE ===
+    // === 2. CONFIGURATION DYNAMIQUE ===
     const displayedName = prompt("Nom à afficher ?", "Paul Clairembault") || "Élève";
     const numberOfExercises = Math.max(0, parseInt(prompt("Combien d'exercices au total ? (1-12)")) || 0);
 
@@ -23,12 +23,30 @@
     const endTime = startTime + (totalExamSeconds * 1000);
 
     // === 3. MISE À JOUR DE L'INTERFACE PARENTE ===
+    const timeBox = document.getElementById("time");
+    if (timeBox) {
+        timeBox.style.display = "flex";
+        timeBox.style.flexDirection = "column";
+        timeBox.style.justifyContent = "center";
+        timeBox.style.alignItems = "flex-end";
+        timeBox.style.lineHeight = "1.15";
+    }
+
     const nameSpan = document.querySelector("#time .small i") || document.querySelector("#time .small");
     if (nameSpan) nameSpan.innerHTML = `<span style="font-style: italic;">${displayedName}</span>`;
 
     const navTabs = document.querySelector(".nav-tabs");
+    const instructionsTab = document.getElementById("itab");
     const preCountdownElement = document.querySelector(".precountdown");
     const countdownElement = document.querySelector(".countdown");
+
+    // Force "Instructions et Aide" visible tout en haut à gauche
+    if (instructionsTab) {
+        instructionsTab.style.setProperty("display", "inline-block", "important");
+        instructionsTab.style.setProperty("order", "-1", "important");
+        instructionsTab.style.cursor = "pointer";
+        instructionsTab.innerHTML = "Instructions<br>et Aide";
+    }
 
     function initExercises() {
         if (!navTabs) return;
@@ -94,7 +112,14 @@
             });
         }
 
+        if (preCountdownElement) {
+            preCountdownElement.style.display = "block";
+            preCountdownElement.style.fontSize = "11px";
+            preCountdownElement.style.color = "white";
+        }
+
         if (countdownElement) {
+            countdownElement.style.display = "block";
             countdownElement.style.color = "white";
             countdownElement.style.setProperty("background-color", "transparent", "important");
         }
@@ -103,7 +128,6 @@
         if (now < startTime) {
             const beforeRemaining = (startTime - now) / 1000;
             if (preCountdownElement) {
-                preCountdownElement.style.display = "";
                 preCountdownElement.textContent = "Commence dans : ";
             }
             if (countdownElement) {
@@ -118,7 +142,7 @@
         const remaining = Math.max(0, Math.floor(diff / 1000));
 
         if (preCountdownElement) {
-            preCountdownElement.style.display = "none";
+            preCountdownElement.textContent = "Termine dans : ";
         }
 
         if (countdownElement) {
@@ -128,6 +152,7 @@
         if (diff > 0) {
             requestAnimationFrame(render);
         } else {
+            if (preCountdownElement) preCountdownElement.style.display = "none";
             if (countdownElement) countdownElement.innerText = "Temps écoulé !";
         }
     }
