@@ -1,93 +1,146 @@
 /**
- * SIMULATION GLOBALE DE COMPILATION SCHOODING
- * Ce script s'exécute dans la page parente et gère les iframes.
+ * Simulation visuelle de l'ecran de compilation Schooding.
+ * Les resultats sont fixes et reprennent l'exemple des captures; aucun code C# n'est execute.
  */
 
 function setupGlobalSimulation() {
-    document.querySelectorAll('.exoIframe').forEach(function(frame) {
-        function installSimulation() {
+    document.querySelectorAll('.exoIframe').forEach(frame => {
+        const installer = () => {
             try {
-                const iframeDoc = $(frame.contentDocument);
-                // Garder le fonctionnement natif des QCM et des exercices sans compilation.
-                if (!iframeDoc.find('#runBtn').length) return;
+                const frameWindow = frame.contentWindow;
+                const frameDoc = $(frame.contentDocument);
+                if (!frameDoc.find('#runBtn').length) return;
 
-                const exoId = frame.getAttribute('data-exoId');
-                frame.contentWindow.submit = function() {
-                    simulateCompilation(iframeDoc, exoId);
-                };
+                const exerciseId = frame.getAttribute('data-exoId');
+                frameWindow.submit = () => simulateCompilation(frameDoc, exerciseId);
             } catch (error) {
                 console.warn('Simulation indisponible pour cet exercice.', error);
             }
-        }
+        };
 
-        frame.addEventListener('load', installSimulation);
-        if (frame.contentDocument && frame.contentDocument.readyState === 'complete') {
-            installSimulation();
-        }
+        frame.addEventListener('load', installer);
+        if (frame.contentDocument && frame.contentDocument.readyState === 'complete') installer();
     });
 }
 
-function simulateCompilation(doc, exoId) {
-    const runBtn = doc.find("#runBtn");
-    const progressContent = doc.find("#progressContent");
-    const resultContent = doc.find("#resultContent");
-    const progressBar = progressContent.find(".progress-bar");
+function simulateCompilation(doc, exerciseId) {
+    const runButton = doc.find('#runBtn');
+    const lastResult = doc.find('#lastresult');
+    const progressContent = doc.find('#progressContent');
+    const progressBody = doc.find('#progressContentBody');
+    const resultContent = doc.find('#resultContent');
+    const resultBody = doc.find('#resultContentBody');
+    const resultTitle = doc.find('#resultContentTitle');
 
-    // 1. État initial (Compilation...)
-    runBtn.prop('disabled', true);
-    runBtn.html('<span class="material-icons">hourglass_empty</span> Compilation...');
-    
+    if (!runButton.length || !progressContent.length || !resultContent.length) return;
+
+    runButton.prop('disabled', true)
+        .html('<span class="material-icons">hourglass_empty</span> Compilation...');
     resultContent.hide();
     progressContent.show();
-    progressBar.css("width", "0%");
+    lastResult.addClass('fullscreen');
 
-    let progress = 0;
-    
-    // 2. Animation de la barre (Logique irrégulière pour le réalisme)
-    let interval = setInterval(function() {
-        progress += Math.random() * 20; 
-        if (progress >= 100) {
-            progress = 100;
-            clearInterval(interval);
-            
-            // Délai avant d'afficher le succès final
-            setTimeout(() => {
-                showSuccess(doc, runBtn, progressContent, resultContent, exoId);
-            }, 600);
-        }
-        progressBar.css("width", progress + "%");
-        progressBar.attr("aria-valuenow", progress);
-    }, 350);
-}
-
-function showSuccess(doc, btn, loader, results, exoId) {
-    loader.hide();
-    
-    // Contenu de succès basé sur vos extraits HTML
-    const successHtml = `
-        <div class="list-group-item list-group-item-success py-2">
-            <span class="material-icons text-success">check_circle</span> Compilation réussie
+    progressBody.html(`
+        <div class="progress my-3" style="height:20px" aria-label="Progression de l'evaluation">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                 style="width:0%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
         </div>
-        <div class="list-group-item list-group-item-success py-2">
-            <span class="material-icons text-success">check_circle</span> Test 1 : Validator réussi
-        </div>`;
-    
-    doc.find("#resultContentBody").html(successHtml);
-    results.fadeIn();
+    `);
+    const bar = progressBody.find('.progress-bar');
 
-    // Rétablir le bouton
-    btn.prop('disabled', false);
-    btn.html('<span class="material-icons">play_circle_outline</span> Exécuter');
+    // Duree variable, progression reguliere par etapes, comme une evaluation serveur.
+    const duration = 2600 + Math.floor(Math.random() * 1300);
+    const startedAt = Date.now();
+    const interval = setInterval(() => {
+        const elapsed = Date.now() - startedAt;
+        const percent = Math.min(100, Math.round((elapsed / duration) * 100));
+        bar.css('width', `${percent}%`).attr('aria-valuenow', percent);
 
-    // 3. Mise à jour synchronisée de la barre de navigation parente 
-    // On utilise la fonction officielle d'ExamManager
-    if (typeof updateProgressions === "function") {
-        updateProgressions(exoId, 100);
-    }
-    
-    // Mise à jour visuelle locale (icône de sauvegarde)
-    doc.find(".exoSave").html("check_circle").css("color", "#28a745");
+        if (percent >= 100) {
+            clearInterval(interval);
+            setTimeout(() => showSimulatedResult(doc, runButton, progressContent, resultContent,
+                resultBody, resultTitle, lastResult, exerciseId), 450);
+        }
+    }, 100);
 }
 
-// Lancement au chargement du document
+function showSimulatedResult(doc, runButton, progressContent, resultContent, resultBody,
+    resultTitle, lastResult, exerciseId) {
+    progressContent.hide();
+    resultTitle.text('50% des tests passent...');
+
+    // Sorties d'exemple recopiees des captures fournies.
+    const consoleOutput = `**Constructeur complet**
+ID: 1
+Nom: Simba
+Espèce: Lion
+Changement du nom:
+ID: 1
+Nom: Baba
+Espèce: Lion
+**Constructeur partiel**
+ID: 2
+Nom: 1
+Espèce: Tigre
+**Constructeur par copie**
+ID: 1
+Nom: Baba
+Espèce: Lion`;
+
+    const expectedOutput = `**Constructeur complet**
+ID: 1
+Nom: Simba
+Espèce: Lion
+Changement du nom:
+ID: 1
+Nom: Baba
+Espèce: Lion
+**Constructeur partiel**
+ID: 2
+Nom:
+Espèce: Tigre
+**Constructeur par copie**
+ID: 1
+Nom: Baba
+Espèce: Lion`;
+
+    const safeText = value => $('<div>').text(value).html();
+    const detail = `
+        <div class="list-group-item d-flex justify-content-between align-items-center text-success">
+            <span>Compilation</span><span class="material-icons">check_circle</span>
+        </div>
+        <div class="list-group-item d-flex justify-content-between align-items-center text-success">
+            <span>Test 1 : Just one set</span><span class="material-icons">check_circle</span>
+        </div>
+        <div class="list-group-item p-3">
+            <div class="d-flex justify-content-between align-items-center text-danger mb-2">
+                <span>Test 2 : Validator</span><span class="material-icons">cancel</span>
+            </div>
+            <div class="mb-3"><div>Attendu&nbsp;&nbsp;&nbsp; : 'Nom:'</div><div>Lu&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : 'Nom: 1'</div></div>
+            <div class="row">
+                <div class="col-md-6"><div class="font-weight-bold mb-1">Sortie console</div>
+                    <textarea class="form-control bg-secondary text-white" rows="12" readonly>${safeText(consoleOutput)}</textarea>
+                </div>
+                <div class="col-md-6"><div class="font-weight-bold mb-1">Sortie attendue</div>
+                    <textarea class="form-control bg-secondary text-white" rows="12" readonly>${safeText(expectedOutput)}</textarea>
+                </div>
+            </div>
+        </div>
+        ${[3, 4, 5, 6].map(n => `
+            <div class="list-group-item d-flex justify-content-between align-items-center text-warning">
+                <span>Test ${n}</span><span class="material-icons">schedule</span>
+            </div>`).join('')}
+    `;
+
+    resultBody.html(detail);
+    resultContent.css('display', 'flex').show();
+    lastResult.addClass('fullscreen');
+
+    runButton.prop('disabled', false)
+        .html('<span class="material-icons">play_circle_outline</span>Exécuter');
+
+    // 50% affiche une progression partielle, sans marquer l'exercice comme entierement valide.
+    if (typeof updateProgressions === 'function') updateProgressions(exerciseId, 50);
+}
+
 $(document).ready(setupGlobalSimulation);
