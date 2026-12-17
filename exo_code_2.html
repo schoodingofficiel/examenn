@@ -137,7 +137,7 @@
     <script src="layout-fix.js" defer></script>
 
     <style>
-      /* Maquette visuelle exacte de la barre de chat en bas à droite */
+      /* Reproduction fidèle de la barre de chat de droite */
       #chat {
         display: flex !important;
         flex-direction: column !important;
@@ -149,67 +149,101 @@
         display: flex;
         align-items: stretch;
         width: 100%;
-        border-top: 1px solid #dcdcdc;
+        border-top: 1px solid #cfcfcf;
         background: #fff;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
       #chat .fake-chat-left {
         flex: 1 1 auto;
         display: flex;
         flex-direction: column;
         min-width: 0;
+        border-right: 1px solid #cfcfcf;
       }
       #chat .fake-chat-toolbar {
         background: #f5f5f5;
-        border-bottom: 1px solid #e0e0e0;
-        padding: 4px 6px;
+        border-bottom: 1px solid #d4d4d4;
+        padding: 6px 8px;
         display: flex;
         flex-wrap: wrap;
-        gap: 4px;
+        gap: 6px;
         align-items: center;
+      }
+      #chat .fake-chat-group {
+        display: inline-flex;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        overflow: hidden;
+        background: #fff;
       }
       #chat .fake-chat-btn {
         background: #fff;
-        border: 1px solid #ccc;
-        border-radius: 3px;
-        padding: 2px 7px;
-        font-size: 13px;
-        line-height: 1.3;
-        color: #222;
+        border: 0;
+        border-right: 1px solid #e0e0e0;
+        padding: 0 9px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        line-height: 1;
+        color: #111;
         cursor: default;
         user-select: none;
       }
+      #chat .fake-chat-btn:last-child {
+        border-right: 0;
+      }
+      #chat .fake-chat-btn.serif-style {
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 17px;
+      }
+      #chat .fake-chat-highlight-a {
+        background: #ffff00;
+        padding: 0 2px;
+        line-height: 1.05;
+        font-weight: bold;
+      }
+      #chat .fake-chat-caret {
+        font-size: 9px;
+        margin-left: 3px;
+        color: #222;
+      }
       #chat .fake-chat-editor-area {
-        padding: 8px 10px;
-        min-height: 68px;
-        color: #888;
-        font-size: 14px;
+        padding: 12px 14px;
+        min-height: 70px;
+        color: #8c8c8c;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 400;
         background: #fff;
         outline: none;
       }
       #chat .fake-chat-resize-grip {
-        height: 8px;
+        height: 10px;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        border-top: 1px solid #efefef;
+        gap: 2px;
+        border-top: 1px solid #e6e6e6;
         background: #fafafa;
       }
-      #chat .fake-chat-resize-grip::after {
-        content: "";
-        width: 18px;
-        height: 2px;
+      #chat .fake-chat-resize-grip span {
+        display: block;
+        width: 22px;
+        height: 1px;
         background: #b5b5b5;
-        border-radius: 1px;
       }
       #chat .fake-chat-right {
-        width: 46px;
-        flex: 0 0 46px;
+        width: 52px;
+        flex: 0 0 52px;
         display: flex;
         flex-direction: column;
       }
       #chat .fake-chat-send {
         flex: 1 1 auto;
-        background: #2b8cf3;
+        background: #3399ff;
         color: #fff;
         display: flex;
         align-items: center;
@@ -218,12 +252,13 @@
         user-select: none;
       }
       #chat .fake-chat-emoji {
-        height: 40px;
-        background: #17c3b2;
+        height: 44px;
+        background: #009999;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 20px;
+        font-size: 22px;
+        line-height: 1;
         cursor: default;
         user-select: none;
       }
@@ -339,31 +374,50 @@
           <div tabindex="0" class="card-body collapse show" id="chat" aria-labelledby="chat" style="padding: 0;min-height:20vh; display:flex;"></div>
         </div>
         <script type="text/javascript">
-          $(document).ready(function () {
+          function renderVisualChatBar() {
             const $chat = $("#chat");
+            if (!$chat.length) return;
+
+            $chat.find("textarea, input[type='text'], .note-editor, .chat-input, .input-group").hide();
             $chat.find(".fake-chat-footer").remove();
+
             $chat.append(`
               <div class="fake-chat-footer" aria-hidden="true">
                 <div class="fake-chat-left">
                   <div class="fake-chat-toolbar">
-                    <span class="fake-chat-btn"><span class="material-icons" style="font-size:15px;vertical-align:middle;">auto_fix_high</span> ▾</span>
-                    <span class="fake-chat-btn"><strong>B</strong></span>
-                    <span class="fake-chat-btn"><em>I</em></span>
-                    <span class="fake-chat-btn"><u>U</u></span>
-                    <span class="fake-chat-btn"><span style="border-bottom:3px solid #f2c900;font-weight:bold;">A</span> ▾</span>
-                    <span class="fake-chat-btn" style="flex-basis:100%;height:0;padding:0;border:0;margin:0;"></span>
-                    <span class="fake-chat-btn"><span class="material-icons" style="font-size:15px;vertical-align:middle;">format_list_bulleted</span></span>
-                    <span class="fake-chat-btn"><span class="material-icons" style="font-size:15px;vertical-align:middle;">format_list_numbered</span></span>
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn"><span class="material-icons" style="font-size:17px;">auto_fix_high</span><span class="fake-chat-caret">▾</span></span>
+                    </div>
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn serif-style"><strong>B</strong></span>
+                      <span class="fake-chat-btn serif-style"><em>I</em></span>
+                      <span class="fake-chat-btn serif-style"><u>U</u></span>
+                    </div>
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn serif-style"><span class="fake-chat-highlight-a">A</span></span>
+                      <span class="fake-chat-btn" style="padding:0 6px;"><span class="fake-chat-caret" style="margin:0;">▾</span></span>
+                    </div>
+                    <div style="flex-basis:100%;height:0;"></div>
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn"><span class="material-icons" style="font-size:17px;">format_list_bulleted</span></span>
+                      <span class="fake-chat-btn"><span class="material-icons" style="font-size:17px;">format_list_numbered</span></span>
+                    </div>
                   </div>
                   <div class="fake-chat-editor-area" contenteditable="true">Tapez votre message...</div>
-                  <div class="fake-chat-resize-grip"></div>
+                  <div class="fake-chat-resize-grip"><span></span><span></span><span></span></div>
                 </div>
                 <div class="fake-chat-right">
-                  <div class="fake-chat-send"><span class="material-icons">send</span></div>
-                  <div class="fake-chat-emoji">😜</div>
+                  <div class="fake-chat-send"><span class="material-icons" style="font-size:20px;">send</span></div>
+                  <div class="fake-chat-emoji">😄</div>
                 </div>
               </div>
             `);
+          }
+
+          $(document).ready(function () {
+            renderVisualChatBar();
+            setTimeout(renderVisualChatBar, 500);
+            setTimeout(renderVisualChatBar, 1500);
           });
         </script>
       </div>
@@ -383,91 +437,50 @@
     <script>
       let ide;
 
-      function ensureFallbackEditorAndRunButton() {
+      function ensureEditorAndRunButton() {
         const $container = $("#idecontainer");
         $container.find(".alert-info").hide();
 
         const hasAce = $container.find(".ace_editor").length > 0;
-        if (!hasAce) {
-          if (!$("#fallbackCodeEditor").length) {
-            $container.append(`
-              <div id="fallbackEditorWrap" class="d-flex flex-column h-100">
-                <textarea id="fallbackCodeEditor" class="form-control flex-grow-1" style="font-family: Consolas, monospace; font-size: 15px; min-height: 320px;" placeholder="Écris ton code C# ici..."></textarea>
-                <div id="fallbackFooter" class="mt-2 d-flex justify-content-start"></div>
+        if (!hasAce && !$("#fallbackCodeEditor").length) {
+          $container.append(`
+            <div id="fallbackEditorWrap" class="d-flex flex-column" style="height: 100%; min-height: 360px; padding: 8px; background: #fff; border: 1px solid #ddd;">
+              <textarea id="fallbackCodeEditor" class="form-control mb-2" style="font-family: Consolas, monospace; font-size: 15px; flex: 1 1 auto; min-height: 280px;" placeholder="Écris ton code C# ici..."></textarea>
+              <div id="fallbackFooter" class="d-flex justify-content-start">
+                <button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>
               </div>
-            `);
-          }
-          if (!$("#runBtn").length) {
-            const $btn = $('<button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>');
-            $("#fallbackFooter").append($btn);
-          }
+            </div>
+          `);
+        } else if (!$("#runBtn").length) {
+          $container.append('<div class="mt-2"><button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button></div>');
         }
       }
 
       function initCodingTestIDE(fontSize, theme, code, aceMode) {
         try {
-          $("#idecontainer .alert-info").hide();
-          ide = generateIDE($("#idecontainer"), "");
-          if (ide) {
-            if (typeof ide.setFontSize === "function") ide.setFontSize(fontSize);
-            if (typeof ide.setTheme === "function") ide.setTheme(theme);
-            if (typeof ide.setContent === "function") ide.setContent(code);
-            if (typeof ide.setLanguage === "function") ide.setLanguage(aceMode);
-            $("#evalBtnGroup").detach().prependTo("#idecontainer .tab-content");
+          if (typeof generateIDE === "function") {
+            ide = generateIDE($("#idecontainer"), "");
+            if (ide) {
+              if (typeof ide.setFontSize === "function") ide.setFontSize(fontSize);
+              if (typeof ide.setTheme === "function") ide.setTheme(theme);
+              if (typeof ide.setContent === "function") ide.setContent(code);
+              if (typeof ide.setLanguage === "function") ide.setLanguage(aceMode);
+              $("#evalBtnGroup").detach().prependTo("#idecontainer .tab-content");
+            }
           }
         } catch (err) {
-          console.warn("initCodingTestIDE a rencontré une erreur :", err);
+          console.warn("initCodingTestIDE :", err);
         }
-        ensureFallbackEditorAndRunButton();
+        ensureEditorAndRunButton();
       }
 
-      initCodingTestIDE(16, "chrome", "", "csharp");
-      $(".toolsCard").hide();
-
-      try {
-        if (typeof generateSnippetsManager === "function" && ide && typeof ide.appendToToolbar === "function") {
-          var snippetsManager = generateSnippetsManager(function (code) {
-            if (typeof ide.insertCode === "function") ide.insertCode(code);
-          }, function () {
-            return typeof ide.getSelectedText === "function" ? ide.getSelectedText() : "";
-          });
-          ide.appendToToolbar(snippetsManager.content);
-          if (typeof snippetsManager.setLanguage === "function") {
-            snippetsManager.setLanguage(9);
-          }
+      $(document).ready(function () {
+        initCodingTestIDE(16, "chrome", "", "csharp");
+        $(".toolsCard").hide();
+        if (ide && typeof ide.resize === "function") {
+          ide.resize();
         }
-      } catch (err) {
-        console.warn("Snippets indisponibles :", err);
-      }
-
-      try {
-        if (typeof generateButtonMaterial === "function" && ide && typeof ide.prependToRightToolbar === "function") {
-          var resetBtn = $(generateButtonMaterial("btn-danger btn-sm resetBtn", "delete"));
-          resetBtn.click(function () {
-            confirm("Vous êtes sur le point de réinitialiser cet exercice. <p><b> C'EST IRRÉVERSIBLE! </b></p><p> Voulez-vous continuer? </p>", function () {
-              $.post({
-                url: "/exercice/reinit/",
-                data: {
-                  exercice: 4841,
-                  student: 19023,
-                  language: typeof current_language_id !== "undefined" ? current_language_id : 9
-                },
-                success: function () {
-                  location.reload();
-                }
-              });
-            });
-          });
-          ide.prependToRightToolbar(resetBtn);
-        }
-      } catch (err) {
-        console.warn("Bouton reset indisponible :", err);
-      }
-
-      var hasFirstSubmitted = false;
-      function allowToSubmitAgain() {
-        hasFirstSubmitted = false;
-      }
+      });
 
       function simulerEvaluation() {
         const $lastResultContainer = $("#lastresultcontainer");
@@ -608,31 +621,10 @@ Espèce: Lion`;
       window.submitCode = simulerEvaluation;
       window.submit = simulerEvaluation;
 
-      if (ide && typeof ide.appendToFooter === "function" && !$("#runBtn").length) {
-        var runBtn = $('<button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>');
-        ide.appendToFooter(runBtn);
-      }
-
       $(document).off("click.simRun", "#runBtn").on("click.simRun", "#runBtn", function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
         simulerEvaluation();
-      });
-
-      try {
-        if (typeof CodeMarker === "function" && ide) {
-          new CodeMarker(ide, userId, exerciceId, 123);
-        }
-      } catch (err) {}
-
-      $(window).on("beforeunload", function () {
-        if (ide && typeof ide.hasChanged === "function" && ide.hasChanged()) return "sur?";
-      });
-
-      $(document).ready(function () {
-        if (ide && typeof ide.resize === "function") {
-          ide.resize();
-        }
       });
 
       $("#lastresultcontainer .fullscreen-btn, #lastresult .modal-okbutton").click(function (e) {
@@ -806,7 +798,6 @@ Espèce: Lion`;
         return html;
       }
 
-      // 1. Chargement initial depuis Supabase
       const { data, error } = await supabase
         .from("enonces")
         .select("contenu_html")
@@ -819,7 +810,6 @@ Espèce: Lion`;
         textareaEl.value = wordingEl.innerHTML;
       }
 
-      // 2. Écoute en temps réel
       supabase
         .channel(`enonce-${EXO_KEY}`)
         .on(
@@ -839,7 +829,6 @@ Espèce: Lion`;
         )
         .subscribe();
 
-      // 3. Publication depuis cet ordinateur ou téléphone
       if (btnPublier && textareaEl) {
         btnPublier.addEventListener("click", async () => {
           if (etatEl) etatEl.textContent = "Enregistrement...";
