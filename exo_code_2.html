@@ -437,50 +437,60 @@
     <script>
       let ide;
 
-      function ensureEditorAndRunButton() {
-        const $container = $("#idecontainer");
-        $container.find(".alert-info").hide();
-
-        const hasAce = $container.find(".ace_editor").length > 0;
-        if (!hasAce && !$("#fallbackCodeEditor").length) {
-          $container.append(`
-            <div id="fallbackEditorWrap" class="d-flex flex-column" style="height: 100%; min-height: 360px; padding: 8px; background: #fff; border: 1px solid #ddd;">
-              <textarea id="fallbackCodeEditor" class="form-control mb-2" style="font-family: Consolas, monospace; font-size: 15px; flex: 1 1 auto; min-height: 280px;" placeholder="Écris ton code C# ici..."></textarea>
-              <div id="fallbackFooter" class="d-flex justify-content-start">
-                <button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>
-              </div>
-            </div>
-          `);
-        } else if (!$("#runBtn").length) {
-          $container.append('<div class="mt-2"><button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button></div>');
-        }
-      }
-
       function initCodingTestIDE(fontSize, theme, code, aceMode) {
-        try {
-          if (typeof generateIDE === "function") {
-            ide = generateIDE($("#idecontainer"), "");
-            if (ide) {
-              if (typeof ide.setFontSize === "function") ide.setFontSize(fontSize);
-              if (typeof ide.setTheme === "function") ide.setTheme(theme);
-              if (typeof ide.setContent === "function") ide.setContent(code);
-              if (typeof ide.setLanguage === "function") ide.setLanguage(aceMode);
-              $("#evalBtnGroup").detach().prependTo("#idecontainer .tab-content");
-            }
-          }
-        } catch (err) {
-          console.warn("initCodingTestIDE :", err);
-        }
-        ensureEditorAndRunButton();
+        $("#idecontainer .alert-info").hide();
+        ide = generateIDE($("#idecontainer"), "");
+        ide.setFontSize(fontSize);
+        ide.setTheme(theme);
+        ide.setContent(code);
+        ide.setLanguage(aceMode);
+        $("#evalBtnGroup").detach().prependTo("#idecontainer .tab-content");
       }
 
-      $(document).ready(function () {
-        initCodingTestIDE(16, "chrome", "", "csharp");
-        $(".toolsCard").hide();
-        if (ide && typeof ide.resize === "function") {
-          ide.resize();
-        }
+      // Initialisation de l'IDE
+      initCodingTestIDE(16, "chrome", "", "csharp");
+
+      // Masque la carte Outils
+      $(".toolsCard").hide();
+
+      // Gestionnaire de snippets
+      var snippetsManager = generateSnippetsManager(function (code) {
+        ide.insertCode(code);
+      }, function () {
+        return ide.getSelectedText();
       });
+
+      ide.appendToToolbar(snippetsManager.content);
+      snippetsManager.setLanguage(9);
+
+      // Bouton réinitialiser (poubelle)
+      var resetBtn = generateButtonMaterial("btn-danger btn-sm resetBtn", "delete");
+      resetBtn = $(resetBtn);
+      resetBtn.click(function () {
+        confirm("Vous êtes sur le point de réinitialiser cet exercice. <p><b> C'EST IRRÉVERSIBLE! </b></p><p> Voulez-vous continuer? </p>", function () {
+          $.post({
+            url: "/exercice/reinit/",
+            data: {
+              exercice: 4841,
+              student: 19023,
+              language: typeof current_language_id !== "undefined" ? current_language_id : 9
+            },
+            success: function () {
+              location.reload();
+            }
+          });
+        });
+      });
+      ide.prependToRightToolbar(resetBtn);
+
+      // Bouton Exécuter + simulation locale d'évaluation
+      var hasFirstSubmitted = false;
+
+      function allowToSubmitAgain() {
+        hasFirstSubmitted = false;
+      }
+
+      var runBtn = $('<button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>');
 
       function simulerEvaluation() {
         const $lastResultContainer = $("#lastresultcontainer");
@@ -491,13 +501,12 @@
         const $resultBody = $("#resultContentBody");
         const $resultTitle = $("#resultContentTitle");
         const $message = $("#messageContent");
-        const $runBtn = $("#runBtn");
 
         $lastResultContainer.show();
         $message.hide();
         $result.hide();
 
-        $runBtn.prop("disabled", true)
+        runBtn.prop("disabled", true)
           .html('<span class="material-icons">hourglass_empty</span> Compilation...');
 
         $progress.css("display", "block").show();
@@ -605,7 +614,7 @@ Espèce: Lion`;
               }).show();
               $lastResult.addClass("fullscreen");
 
-              $runBtn.prop("disabled", false)
+              runBtn.prop("disabled", false)
                 .html('<span class="material-icons">play_circle_outline</span>Exécuter ');
 
               try {
@@ -618,13 +627,27 @@ Espèce: Lion`;
         }, 100);
       }
 
+      function submit() {
+        simulerEvaluation();
+      }
       window.submitCode = simulerEvaluation;
       window.submit = simulerEvaluation;
 
-      $(document).off("click.simRun", "#runBtn").on("click.simRun", "#runBtn", function (e) {
+      runBtn.off("click").on("click", function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
         simulerEvaluation();
+      });
+      ide.appendToFooter(runBtn);
+
+      new CodeMarker(ide, userId, exerciceId, 123);
+
+      $(window).on("beforeunload", function () {
+        if (ide.hasChanged()) return "sur?";
+      });
+
+      $(document).ready(function () {
+        ide.resize();
       });
 
       $("#lastresultcontainer .fullscreen-btn, #lastresult .modal-okbutton").click(function (e) {
