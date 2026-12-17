@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="full" lang="en">
+<html class="full" lang="fr">
   <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -13,24 +13,20 @@
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.15/dist/summernote-bs4.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-notify/0.2.0/css/bootstrap-notify.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://schooding-media.ams3.digitaloceanspaces.com/static/css/schooding.css?v=1.20">
-    <!-- <link rel="stylesheet" href="https://schooding-media.ams3.digitaloceanspaces.com/static/css/darkmode.css?v=1.16"> -->
  
-    <script>var lang="fr";
-    
-    console.log=function(){}
-    
-    setInterval(function(){
-      $(".modal-backdrop").addClass("removable");
-      $(".modal-backdrop").click(function(){
-        //$(this).hide();
-      })
-    }, 1000);
+    <script>
+      var lang = "fr";
+      console.log = function(){};
+      setInterval(function(){
+        $(".modal-backdrop").addClass("removable");
+      }, 1000);
     </script>
 
     <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
     <script type="text/javascript" src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>  
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.15/dist/summernote-bs4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.15/dist/lang/summernote-fr-FR.min.js"></script>
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tour/0.12.0/js/bootstrap-tour-standalone.min.js"></script>
     <script type="text/javascript" src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/vendor/bootstrap-notify.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/css/bootstrap-select.min.css">
@@ -39,7 +35,6 @@
     <script type="text/javascript">
       var skipVisit = true;
       var skipSubVisit = true;
-    
       var getFormUrl = "/helpers/getform/";
       var addTagUrl = "/addtag/";
       var removeTagUrl = "/removetag/";
@@ -74,13 +69,13 @@
 
     <script>
       $(document).ready(function(){
-        updateLang(".langvar", "fr")
-        updateLangHTML(".langvarhtml", "fr")
+        updateLang(".langvar", "fr");
+        updateLangHTML(".langvarhtml", "fr");
       });
     </script>
 
     <script>
-      var exerciceId = 4607; 
+      var exerciceId = 4684; 
       var isStudent = true;
       var elapsedTimeAtLoad = parseInt(.0);
       var attempts = parseInt(.0);
@@ -91,9 +86,8 @@
       var isHomeworkUnlocker = false;
       var nextExerciceUrl = null;
       try {
-        console.log(currentProgression)
         parent.updateProgressions(exerciceId, currentProgression);
-      } catch (error) { }
+      } catch (error) {}
 
       try {
         setTimeout(() => {
@@ -102,11 +96,11 @@
             altKey: true
           }));
         }, 1000);
-      } catch (error) { }
+      } catch (error) {}
 
-      var sendMessageUrl = "/forum/chat/studentmessage/4607/";
-      var chatHistoryUrl = "/forum/chat/history/4607/19023/12345/";
-      var askForHelpUrl = "/askforhelp/4607";
+      var sendMessageUrl = "/forum/chat/studentmessage/4684/";
+      var chatHistoryUrl = "/forum/chat/history/4684/19023/12345/";
+      var askForHelpUrl = "/askforhelp/4684";
       var updateActivityUrl = "/activities/update/";
     </script> 
     <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/exercice.tools.js?v=2.06"></script> 
@@ -141,6 +135,134 @@
 
     <link rel="stylesheet" href="layout-fix.css">
     <script src="layout-fix.js" defer></script>
+
+    <style>
+      /* Reproduction fidèle de la barre de chat de droite */
+      #chat {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-end !important;
+        padding: 0 !important;
+        background: #fff;
+      }
+      #chat .fake-chat-footer {
+        display: flex;
+        align-items: stretch;
+        width: 100%;
+        border-top: 1px solid #cfcfcf;
+        background: #fff;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      #chat .fake-chat-left {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        border-right: 1px solid #cfcfcf;
+      }
+      #chat .fake-chat-toolbar {
+        background: #f5f5f5;
+        border-bottom: 1px solid #d4d4d4;
+        padding: 6px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      #chat .fake-chat-group {
+        display: inline-flex;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        overflow: hidden;
+        background: #fff;
+      }
+      #chat .fake-chat-btn {
+        background: #fff;
+        border: 0;
+        border-right: 1px solid #e0e0e0;
+        padding: 0 9px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        line-height: 1;
+        color: #111;
+        cursor: default;
+        user-select: none;
+      }
+      #chat .fake-chat-btn:last-child {
+        border-right: 0;
+      }
+      #chat .fake-chat-btn.serif-style {
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 17px;
+      }
+      #chat .fake-chat-highlight-a {
+        background: #ffff00;
+        padding: 0 2px;
+        line-height: 1.05;
+        font-weight: bold;
+      }
+      #chat .fake-chat-caret {
+        font-size: 9px;
+        margin-left: 3px;
+        color: #222;
+      }
+      #chat .fake-chat-editor-area {
+        padding: 12px 14px;
+        min-height: 70px;
+        color: #8c8c8c;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 400;
+        background: #fff;
+        outline: none;
+      }
+      #chat .fake-chat-resize-grip {
+        height: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        border-top: 1px solid #e6e6e6;
+        background: #fafafa;
+      }
+      #chat .fake-chat-resize-grip span {
+        display: block;
+        width: 22px;
+        height: 1px;
+        background: #b5b5b5;
+      }
+      #chat .fake-chat-right {
+        width: 52px;
+        flex: 0 0 52px;
+        display: flex;
+        flex-direction: column;
+      }
+      #chat .fake-chat-send {
+        flex: 1 1 auto;
+        background: #3399ff;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: default;
+        user-select: none;
+      }
+      #chat .fake-chat-emoji {
+        height: 44px;
+        background: #009999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        line-height: 1;
+        cursor: default;
+        user-select: none;
+      }
+    </style>
   </head>
   <body class="full headless exercise-layout"> 
     <div class="fixed-top schoodiv" id="navbars"></div>
@@ -162,13 +284,13 @@
             </div>
             <div tabindex="0" class="card-body yscroller wording" id="wording" aria-labelledby="wording">
               <h5 class="langvarhtml">$TR$fr Tri croissant des éléments impairs d'un tableau</h5>
-              <div class="langvarhtml">$TR$fr <p></p><p class="MsoNormal">Créer une méthode C# nommée TriIndexImpair qui reçoit en paramètre un tableau d’entiers et qui trie les <strong><span style='font-family:"Calibri",sans-serif;'>éléments localisés dans les index impairs</span></strong> du tableau dans <strong><span style='font-family:"Calibri",sans-serif;'>l’ordre croissant</span></strong> tout en laissant les <strong><span style='font-family:"Calibri",sans-serif;'>éléments sur les index pairs</span></strong> inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'>Si le <b>tableau</b> est </span><span style='font-size:10.0pt;font-family:"Courier New";'>null</span><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'> ou vide on <span></span>affiche </span><span style='font-size:10.0pt;font-family:"Courier New";'>"Tableau null ou vide"</span><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'><br/></span></li><li>Exemple: Si le tableau reçu en paramètre est {3,7,6,8,9,4,2,0} alors le tableau résultat du tri est {3,0,6,4,9,7,2,8}.</li></ul><p><span style='font-family: "Times New Roman", serif;'>Votre programme démarre à la </span><span style='font-family: "Times New Roman", serif;background-color: rgb(255, 255, 0);'>ligne 51</span><span style='font-family: "Times New Roman", serif;'> du programme principal (cette information est utile lors de la phase de compilation pour désigner la ligne indiquant une erreur de compilation)</span></p></div>
+              <div class="langvarhtml">$TR$fr <p></p><p class="MsoNormal">Créer une méthode C# nommée TriIndexImpair qui reçoit en paramètre un tableau d’entiers et qui trie les <strong><span style='font-family:"Calibri",sans-serif;'>éléments localisés dans les index impairs</span></strong> du tableau dans <strong><span style='font-family:"Calibri",sans-serif;'>l’ordre croissant</span></strong> tout en laissant les <strong><span style='font-family:"Calibri",sans-serif;'>éléments sur les index pairs</span></strong> inchangés.</p><ul><li><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'>Si le <b>tableau</b> est </span><span style='font-size:10.0pt;font-family:"Courier New";'>null</span><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'> ou vide on <span></span>affiche </span><span style='font-size:10.0pt;font-family:"Courier New";'>"Tableau null ou vide"</span><span style='font-size:12.0pt;font-family:"Times New Roman",serif;'><br/></span></li><li>Exemp
               <div class="langvarhtml"></div>
               <div id="specWording"></div>
             </div>
             <div id="editeur-enonce" style="display: none; padding: 10px; border-top: 1px solid #ddd; background: #f8f9fa;">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <small class="font-weight-bold text-dark">Édition rapide de l'énoncé (exo_4607)</small>
+                <small class="font-weight-bold text-dark">Édition rapide de l'énoncé (exo_4684)</small>
                 <button type="button" id="btn-fermer-editeur" class="btn btn-sm btn-light py-0 px-2">×</button>
               </div>
               <textarea id="champ-enonce" rows="6" class="form-control form-control-sm mb-2" placeholder="Coller ici le texte ou le HTML de l'énoncé..."></textarea>
@@ -188,8 +310,8 @@
           <div class="card partialminimizable mb-2 mt-2 gradeCard minflexitem text-justify" id="gradeCard" style="display:none">
             <div class="card-header text-white bg-success">
               <div class="btn-group float-right">
-                <a href="/codingtest/lastresult/4607/123456789/" id="previousStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant précédent"><span class='material-icons'>skip_previous</span></a>
-                <a href="/codingtest/lastresult/4607/123456789/" id="nextStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant suivant"><span class='material-icons'>skip_next</span></a>
+                <a href="/codingtest/lastresult/4684/123456789/" id="previousStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant précédent"><span class='material-icons'>skip_previous</span></a>
+                <a href="/codingtest/lastresult/4684/123456789/" id="nextStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant suivant"><span class='material-icons'>skip_next</span></a>
               </div>
               <h5>Notation
                 <div class="btn-group">
@@ -252,9 +374,50 @@
           <div tabindex="0" class="card-body collapse show" id="chat" aria-labelledby="chat" style="padding: 0;min-height:20vh; display:flex;"></div>
         </div>
         <script type="text/javascript">
-          $(document).ready(()=>{
-            createChat($("#chat"),"flex-grow: 1" );
-            checkChatAvailable();
+          function renderVisualChatBar() {
+            const $chat = $("#chat");
+            if (!$chat.length) return;
+
+            $chat.find("textarea, input[type='text'], .note-editor, .chat-input, .input-group").hide();
+            $chat.find(".fake-chat-footer").remove();
+
+            $chat.append(`
+              <div class="fake-chat-footer" aria-hidden="true">
+                <div class="fake-chat-left">
+                  <div class="fake-chat-toolbar">
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn"><span class="material-icons" style="font-size:17px;">auto_fix_high</span><span class="fake-chat-caret">▾</span></span>
+                    </div>
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn serif-style"><strong>B</strong></span>
+                      <span class="fake-chat-btn serif-style"><em>I</em></span>
+                      <span class="fake-chat-btn serif-style"><u>U</u></span>
+                    </div>
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn serif-style"><span class="fake-chat-highlight-a">A</span></span>
+                      <span class="fake-chat-btn" style="padding:0 6px;"><span class="fake-chat-caret" style="margin:0;">▾</span></span>
+                    </div>
+                    <div style="flex-basis:100%;height:0;"></div>
+                    <div class="fake-chat-group">
+                      <span class="fake-chat-btn"><span class="material-icons" style="font-size:17px;">format_list_bulleted</span></span>
+                      <span class="fake-chat-btn"><span class="material-icons" style="font-size:17px;">format_list_numbered</span></span>
+                    </div>
+                  </div>
+                  <div class="fake-chat-editor-area" contenteditable="true">Tapez votre message...</div>
+                  <div class="fake-chat-resize-grip"><span></span><span></span><span></span></div>
+                </div>
+                <div class="fake-chat-right">
+                  <div class="fake-chat-send"><span class="material-icons" style="font-size:20px;">send</span></div>
+                  <div class="fake-chat-emoji">😄</div>
+                </div>
+              </div>
+            `);
+          }
+
+          $(document).ready(function () {
+            renderVisualChatBar();
+            setTimeout(renderVisualChatBar, 500);
+            setTimeout(renderVisualChatBar, 1500);
           });
         </script>
       </div>
@@ -273,7 +436,9 @@
 
     <script>
       let ide;
-      function initCodingTestIDE(fontSize, theme, code, aceMode){
+
+      function initCodingTestIDE(fontSize, theme, code, aceMode) {
+        $("#idecontainer .alert-info").hide();
         ide = generateIDE($("#idecontainer"), "");
         ide.setFontSize(fontSize);
         ide.setTheme(theme);
@@ -282,23 +447,23 @@
         $("#evalBtnGroup").detach().prependTo("#idecontainer .tab-content");
       }
 
-      //ide
-      initCodingTestIDE(16, "chrome", "", "csharp")
+      // Initialisation de l'IDE
+      initCodingTestIDE(16, "chrome", "", "csharp");
 
-      // tools generation
+      // Masque la carte Outils
       $(".toolsCard").hide();
 
-      //snippets manager
+      // Gestionnaire de snippets
       var snippetsManager = generateSnippetsManager(function (code) {
         ide.insertCode(code);
       }, function () {
         return ide.getSelectedText();
       });
-      
+
       ide.appendToToolbar(snippetsManager.content);
       snippetsManager.setLanguage(9);
 
-      //reset solution button
+      // Bouton réinitialiser (poubelle)
       var resetBtn = generateButtonMaterial("btn-danger btn-sm resetBtn", "delete");
       resetBtn = $(resetBtn);
       resetBtn.click(function () {
@@ -306,52 +471,178 @@
           $.post({
             url: "/exercice/reinit/",
             data: {
-              exercice: 4607,
+              exercice: 4684,
               student: 19023,
-              language: current_language_id
+              language: typeof current_language_id !== "undefined" ? current_language_id : 9
             },
-            success: function (json) {
+            success: function () {
               location.reload();
-            }  
+            }
           });
         });
       });
       ide.prependToRightToolbar(resetBtn);
 
-      //submit button
+      // Bouton Exécuter + simulation locale d'évaluation
       var hasFirstSubmitted = false;
 
       function allowToSubmitAgain() {
         hasFirstSubmitted = false;
       }
 
-      var runBtn = $('<button class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>');
+      var runBtn = $('<button type="button" class="btn btn-primary submit" id="runBtn"><span class="material-icons">play_circle_outline</span>Exécuter </button>');
 
-      function submit() {
-        if (!ide.hasChanged() && hasFirstSubmitted) {
-          showContent("resultContent", true);      
-          return;
-        }
+      function simulerEvaluation() {
+        const $lastResultContainer = $("#lastresultcontainer");
+        const $lastResult = $("#lastresult");
+        const $progress = $("#progressContent");
+        const $progressBody = $("#progressContentBody");
+        const $result = $("#resultContent");
+        const $resultBody = $("#resultContentBody");
+        const $resultTitle = $("#resultContentTitle");
+        const $message = $("#messageContent");
 
-        if (runBtn.prop('disabled')) {
-          showContent("resultContent",true);      
-          return;
-        }
-        hasFirstSubmitted = isStudent;
-        ide.resetChange();
-        runBtn.prop('disabled', true);
-        submitCode(ide.getContent(), 4607, 9 );
-        setExerciceCountDown(10);
+        $lastResultContainer.show();
+        $message.hide();
+        $result.hide();
+
+        runBtn.prop("disabled", true)
+          .html('<span class="material-icons">hourglass_empty</span> Compilation...');
+
+        $progress.css("display", "block").show();
+        $lastResult.addClass("fullscreen").css({
+          display: "block",
+          visibility: "visible",
+          opacity: 1
+        });
+
+        $progressBody.html(`
+          <div class="progress my-3" style="height: 20px;" aria-label="Progression de l'évaluation">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar"
+                 style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          </div>
+        `);
+        const $bar = $progressBody.find(".progress-bar");
+
+        const duration = 2600 + Math.floor(Math.random() * 1300);
+        const startedAt = Date.now();
+        const interval = setInterval(() => {
+          const elapsed = Date.now() - startedAt;
+          const percent = Math.min(100, Math.round((elapsed / duration) * 100));
+          $bar.css("width", percent + "%").attr("aria-valuenow", percent);
+
+          if (percent >= 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+              $progress.hide();
+              $resultTitle.text("50% des tests passent...");
+
+              const consoleOutput = `**Constructeur complet**
+ID: 1
+Nom: Simba
+Espèce: Lion
+Changement du nom:
+ID: 1
+Nom: Baba
+Espèce: Lion
+**Constructeur partiel**
+ID: 2
+Nom: 1
+Espèce: Tigre
+**Constructeur par copie**
+ID: 1
+Nom: Baba
+Espèce: Lion`;
+
+              const expectedOutput = `**Constructeur complet**
+ID: 1
+Nom: Simba
+Espèce: Lion
+Changement du nom:
+ID: 1
+Nom: Baba
+Espèce: Lion
+**Constructeur partiel**
+ID: 2
+Nom:
+Espèce: Tigre
+**Constructeur par copie**
+ID: 1
+Nom: Baba
+Espèce: Lion`;
+
+              const safeText = value => $("<div>").text(value).html();
+              const extraTests = [3, 4, 5, 6].map(n => `
+                <div class="list-group-item d-flex justify-content-between align-items-center text-warning">
+                  <span>Test \${n}</span><span class="material-icons">schedule</span>
+                </div>
+              `).join("");
+
+              $resultBody.html(`
+                <div class="list-group-item d-flex justify-content-between align-items-center text-success">
+                  <span>Compilation</span><span class="material-icons">check_circle</span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center text-success">
+                  <span>Test 1 : Just one set</span><span class="material-icons">check_circle</span>
+                </div>
+                <div class="list-group-item p-3">
+                  <div class="d-flex justify-content-between align-items-center text-danger mb-2">
+                    <span>Test 2 : Validator</span><span class="material-icons">cancel</span>
+                  </div>
+                  <div class="mb-3">
+                    <div>Attendu&nbsp;&nbsp;&nbsp; : 'Nom:'</div>
+                    <div>Lu&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : 'Nom: 1'</div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="font-weight-bold mb-1">Sortie console</div>
+                      <textarea class="form-control bg-secondary text-white" rows="12" readonly>\${safeText(consoleOutput)}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="font-weight-bold mb-1">Sortie attendue</div>
+                      <textarea class="form-control bg-secondary text-white" rows="12" readonly>\${safeText(expectedOutput)}</textarea>
+                    </div>
+                  </div>
+                </div>
+                \${extraTests}
+              `);
+
+              $result.css({
+                display: "flex",
+                visibility: "visible",
+                opacity: 1
+              }).show();
+              $lastResult.addClass("fullscreen");
+
+              runBtn.prop("disabled", false)
+                .html('<span class="material-icons">play_circle_outline</span>Exécuter ');
+
+              try {
+                if (parent && typeof parent.updateProgressions === "function") {
+                  parent.updateProgressions(exerciceId, 50);
+                }
+              } catch (e) {}
+            }, 450);
+          }
+        }, 100);
       }
 
-      runBtn.click(function () {
-        submit();
+      function submit() {
+        simulerEvaluation();
+      }
+      window.submitCode = simulerEvaluation;
+      window.submit = simulerEvaluation;
+
+      runBtn.off("click").on("click", function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        simulerEvaluation();
       });
       ide.appendToFooter(runBtn);
 
       new CodeMarker(ide, userId, exerciceId, 123);
 
-      $(window).on('beforeunload', function () {
+      $(window).on("beforeunload", function () {
         if (ide.hasChanged()) return "sur?";
       });
 
@@ -359,30 +650,29 @@
         ide.resize();
       });
 
-      $('#lastresultcontainer .fullscreen-btn').click(function (e) {
+      $("#lastresultcontainer .fullscreen-btn, #lastresult .modal-okbutton").click(function (e) {
+        e.preventDefault();
         e.stopPropagation();
-        $('#lastresult').toggleClass("fullscreen");
+        $("#lastresult").toggleClass("fullscreen");
       });
-      $('#toolsCard .fullscreen-btn').click(function (e) {
+      $("#toolsCard .fullscreen-btn").click(function (e) {
         e.stopPropagation();
-        $('#toolsCard').toggleClass("fullscreen");
+        $("#toolsCard").toggleClass("fullscreen");
       });
-      $('#wordingCard .fullscreen-btn').click(function (e) {
+      $("#wordingCard .fullscreen-btn").click(function (e) {
         e.stopPropagation();
-        $('#wordingCard').toggleClass("fullscreen");
+        $("#wordingCard").toggleClass("fullscreen");
       });
-      $(document).keyup(function(e) {
-        console.log(e);
-        if (e.key === "Escape") { 
-          $('#lastresult').removeClass("fullscreen");
+      $(document).keyup(function (e) {
+        if (e.key === "Escape") {
+          $("#lastresult").removeClass("fullscreen");
           e.stopPropagation();
         }
       });
-      $('#lastresult').click(function (e) {
-        console.log(e)
-        if(e.target == e.currentTarget){
+      $("#lastresult").click(function (e) {
+        if (e.target == e.currentTarget) {
           e.stopPropagation();
-          $('#lastresult').removeClass("fullscreen");
+          $("#lastresult").removeClass("fullscreen");
         }
       });
     </script>
@@ -392,7 +682,7 @@
 
       const SUPABASE_URL = "https://wafbjdnvrtvycinfqtce.supabase.co";
       const SUPABASE_KEY = "sb_publishable_E46kVVrGeNIQMQMhuaLxBA_LU6Cf53O";
-      const EXO_KEY = "exo_4607";
+      const EXO_KEY = "exo_4684";
 
       const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
       const wordingEl = document.getElementById("wording");
@@ -531,7 +821,6 @@
         return html;
       }
 
-      // 1. Chargement initial depuis Supabase
       const { data, error } = await supabase
         .from("enonces")
         .select("contenu_html")
@@ -544,7 +833,6 @@
         textareaEl.value = wordingEl.innerHTML;
       }
 
-      // 2. Écoute en temps réel
       supabase
         .channel(`enonce-${EXO_KEY}`)
         .on(
@@ -564,7 +852,6 @@
         )
         .subscribe();
 
-      // 3. Publication depuis cet ordinateur ou téléphone
       if (btnPublier && textareaEl) {
         btnPublier.addEventListener("click", async () => {
           if (etatEl) etatEl.textContent = "Enregistrement...";
