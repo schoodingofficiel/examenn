@@ -75,7 +75,7 @@
     </script>
 
     <script>
-      var exerciceId = 4601; 
+      var exerciceId = 4602; 
       var isStudent = true;
       var elapsedTimeAtLoad = parseInt(.0);
       var attempts = parseInt(.0);
@@ -98,9 +98,9 @@
         }, 1000);
       } catch (error) {}
 
-      var sendMessageUrl = "/forum/chat/studentmessage/4601/";
-      var chatHistoryUrl = "/forum/chat/history/4601/19023/12345/";
-      var askForHelpUrl = "/askforhelp/4601";
+      var sendMessageUrl = "/forum/chat/studentmessage/4602/";
+      var chatHistoryUrl = "/forum/chat/history/4602/19023/12345/";
+      var askForHelpUrl = "/askforhelp/4602";
       var updateActivityUrl = "/activities/update/";
     </script> 
     <script src="https://schooding-media.ams3.digitaloceanspaces.com/static/js/internal/exercice.tools.js?v=2.06"></script> 
@@ -290,7 +290,7 @@
             </div>
             <div id="editeur-enonce" style="display: none; padding: 10px; border-top: 1px solid #ddd; background: #f8f9fa;">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <small class="font-weight-bold text-dark">Édition rapide de l'énoncé (exo_4601)</small>
+                <small class="font-weight-bold text-dark">Édition rapide de l'énoncé (exo_4602)</small>
                 <button type="button" id="btn-fermer-editeur" class="btn btn-sm btn-light py-0 px-2">×</button>
               </div>
               <textarea id="champ-enonce" rows="6" class="form-control form-control-sm mb-2" placeholder="Coller ici le texte ou le HTML de l'énoncé..."></textarea>
@@ -310,8 +310,8 @@
           <div class="card partialminimizable mb-2 mt-2 gradeCard minflexitem text-justify" id="gradeCard" style="display:none">
             <div class="card-header text-white bg-success">
               <div class="btn-group float-right">
-                <a href="/codingtest/lastresult/4601/123456789/" id="previousStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant précédent"><span class='material-icons'>skip_previous</span></a>
-                <a href="/codingtest/lastresult/4601/123456789/" id="nextStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant suivant"><span class='material-icons'>skip_next</span></a>
+                <a href="/codingtest/lastresult/4602/123456789/" id="previousStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant précédent"><span class='material-icons'>skip_previous</span></a>
+                <a href="/codingtest/lastresult/4602/123456789/" id="nextStudentBtn" class="btn-default btn btn-sm" data-toggle="tooltip" title="Etudiant suivant"><span class='material-icons'>skip_next</span></a>
               </div>
               <h5>Notation
                 <div class="btn-group">
@@ -471,7 +471,7 @@
           $.post({
             url: "/exercice/reinit/",
             data: {
-              exercice: 4601,
+              exercice: 4602,
               student: 19023,
               language: typeof current_language_id !== "undefined" ? current_language_id : 9
             },
@@ -682,7 +682,7 @@ Espèce: Lion`;
 
       const SUPABASE_URL = "https://wafbjdnvrtvycinfqtce.supabase.co";
       const SUPABASE_KEY = "sb_publishable_E46kVVrGeNIQMQMhuaLxBA_LU6Cf53O";
-      const EXO_KEY = "exo_4601";
+      const EXO_KEY = "exo_4602";
 
       const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
       const wordingEl = document.getElementById("wording");
