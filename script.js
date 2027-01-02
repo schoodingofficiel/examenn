@@ -156,14 +156,70 @@
 
     applyConfigToUI(config);
 
+    // Modale propre indépendante de la fonction confirm() surchargée de Schooding
+    let isReconfiguring = false;
+    function openReconfigModal() {
+        if (isReconfiguring || document.getElementById("customReconfigBackdrop")) return;
+        isReconfiguring = true;
+
+        const backdrop = document.createElement("div");
+        backdrop.id = "customReconfigBackdrop";
+        backdrop.style.cssText = [
+            "position:fixed", "inset:0", "background:rgba(0,0,0,0.45)",
+            "z-index:2000000", "display:flex", "align-items:center", "justify-content:center"
+        ].join(";");
+
+        const box = document.createElement("div");
+        box.style.cssText = [
+            "background:#fff", "color:#222", "padding:20px 22px", "border-radius:6px",
+            "max-width:420px", "width:90%", "box-shadow:0 10px 30px rgba(0,0,0,0.35)",
+            "font-family:sans-serif"
+        ].join(";");
+
+        box.innerHTML = `
+            <div style="font-weight:700;font-size:16px;margin-bottom:8px;">Reconfigurer l'examen</div>
+            <div style="font-size:14px;color:#555;margin-bottom:16px;">
+                Relancer le questionnaire de configuration (nom, exercices, points, QCM, chrono) ?
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" id="cancelReconfigBtn" class="btn btn-light btn-sm">Annuler</button>
+                <button type="button" id="confirmReconfigBtn" class="btn btn-primary btn-sm">Reconfigurer</button>
+            </div>
+        `;
+
+        backdrop.appendChild(box);
+        document.body.appendChild(backdrop);
+
+        const closeModal = () => {
+            backdrop.remove();
+            isReconfiguring = false;
+        };
+
+        backdrop.addEventListener("click", (ev) => {
+            if (ev.target === backdrop) closeModal();
+        });
+        box.querySelector("#cancelReconfigBtn").addEventListener("click", closeModal);
+        box.querySelector("#confirmReconfigBtn").addEventListener("click", () => {
+            closeModal();
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {}
+
+            setTimeout(() => {
+                const nextConfig = promptConfig();
+                config = nextConfig;
+                saveConfig(config);
+                applyConfigToUI(config);
+            }, 10);
+        });
+    }
+
     // === RECONFIGURATION SUR 4 CLICS SUR LE NOM EN HAUT À DROITE ===
     const resetTarget = nameContainer || timeBox;
     if (resetTarget) {
         let clickTimestamps = [];
-        let isReconfiguring = false;
         resetTarget.style.cursor = "pointer";
         resetTarget.addEventListener("click", function (e) {
-            if (isReconfiguring) return;
             e.stopPropagation();
             const now = Date.now();
             clickTimestamps = clickTimestamps.filter(t => now - t < 1200);
@@ -171,24 +227,7 @@
 
             if (clickTimestamps.length >= 4) {
                 clickTimestamps = [];
-                const ok = window.confirm("Reconfigurer l'examen (nom, exercices, points, QCM, chrono) ?");
-                if (!ok) return;
-
-                isReconfiguring = true;
-                try {
-                    localStorage.removeItem(STORAGE_KEY);
-                } catch (err) {}
-
-                setTimeout(() => {
-                    try {
-                        const nextConfig = promptConfig();
-                        config = nextConfig;
-                        saveConfig(config);
-                        applyConfigToUI(config);
-                    } finally {
-                        isReconfiguring = false;
-                    }
-                }, 0);
+                openReconfigModal();
             }
         });
     }
