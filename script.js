@@ -2,23 +2,23 @@
     const STORAGE_KEY = "schooding_exam_config_v1";
 
     function promptConfig() {
-        const displayedName = prompt("Nom à afficher ?", "") || "Élève";
-        const numberOfExercises = Math.max(0, parseInt(prompt("Combien d'exercices au total ? (1-12)")) || 0);
+        const displayedName = window.prompt("Nom à afficher ?", "") || "Élève";
+        const numberOfExercises = Math.max(0, parseInt(window.prompt("Combien d'exercices au total ? (1-12)", "12"), 10) || 0);
 
         const exercisePoints = [];
         for (let i = 1; i <= numberOfExercises; i++) {
-            const pts = prompt(`Points pour l'ex ${i} ?`, "2");
+            const pts = window.prompt(`Points pour l'ex ${i} ?`, "2");
             exercisePoints.push((pts ?? "2") + "pts");
         }
 
-        const qcmInput = prompt("Quels numéros sont des QCM ? (ex: 2,5,8) - Laissez vide si aucun");
+        const qcmInput = window.prompt("Quels numéros sont des QCM ? (ex: 2,5,8) - Laissez vide si aucun", "");
         const qcmList = qcmInput
             ? qcmInput.split(",").map(n => parseInt(n.trim(), 10)).filter(n => !Number.isNaN(n))
             : [];
 
-        const startInMinutes = Math.max(0, parseFloat(prompt("Commence dans combien de minutes ? (0 = tout de suite)", "0")) || 0);
-        const h = parseInt(prompt("Durée de l'épreuve - Heures ?", "1"), 10) || 0;
-        const m = parseInt(prompt("Durée de l'épreuve - Minutes ?", "30"), 10) || 0;
+        const startInMinutes = Math.max(0, parseFloat(window.prompt("Commence dans combien de minutes ? (0 = tout de suite)", "0")) || 0);
+        const h = parseInt(window.prompt("Durée de l'épreuve - Heures ?", "1"), 10) || 0;
+        const m = parseInt(window.prompt("Durée de l'épreuve - Minutes ?", "30"), 10) || 0;
 
         const totalExamSeconds = Math.max(1, (h * 3600) + (m * 60));
         const startTime = Date.now() + (startInMinutes * 60 * 1000);
@@ -160,8 +160,10 @@
     const resetTarget = nameContainer || timeBox;
     if (resetTarget) {
         let clickTimestamps = [];
+        let isReconfiguring = false;
         resetTarget.style.cursor = "pointer";
         resetTarget.addEventListener("click", function (e) {
+            if (isReconfiguring) return;
             e.stopPropagation();
             const now = Date.now();
             clickTimestamps = clickTimestamps.filter(t => now - t < 1200);
@@ -172,10 +174,21 @@
                 const ok = window.confirm("Reconfigurer l'examen (nom, exercices, points, QCM, chrono) ?");
                 if (!ok) return;
 
-                const nextConfig = promptConfig();
-                config = nextConfig;
-                saveConfig(config);
-                applyConfigToUI(config);
+                isReconfiguring = true;
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (err) {}
+
+                setTimeout(() => {
+                    try {
+                        const nextConfig = promptConfig();
+                        config = nextConfig;
+                        saveConfig(config);
+                        applyConfigToUI(config);
+                    } finally {
+                        isReconfiguring = false;
+                    }
+                }, 0);
             }
         });
     }
