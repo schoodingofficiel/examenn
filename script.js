@@ -1,28 +1,75 @@
-(function() {
-    // === 2. CONFIGURATION DYNAMIQUE ===
-    const displayedName = prompt("Nom à afficher ?", "") || "Élève";
-    const numberOfExercises = Math.max(0, parseInt(prompt("Combien d'exercices au total ? (1-12)")) || 0);
+(function () {
+    const STORAGE_KEY = "schooding_exam_config_v1";
 
-    const exercisePoints = [];
-    for (let i = 1; i <= numberOfExercises; i++) {
-        let pts = prompt(`Points pour l'ex ${i} ?`, "2");
-        exercisePoints.push(pts + "pts");
+    function promptConfig() {
+        const displayedName = prompt("Nom à afficher ?", "") || "Élève";
+        const numberOfExercises = Math.max(0, parseInt(prompt("Combien d'exercices au total ? (1-12)")) || 0);
+
+        const exercisePoints = [];
+        for (let i = 1; i <= numberOfExercises; i++) {
+            const pts = prompt(`Points pour l'ex ${i} ?`, "2");
+            exercisePoints.push((pts ?? "2") + "pts");
+        }
+
+        const qcmInput = prompt("Quels numéros sont des QCM ? (ex: 2,5,8) - Laissez vide si aucun");
+        const qcmList = qcmInput
+            ? qcmInput.split(",").map(n => parseInt(n.trim(), 10)).filter(n => !Number.isNaN(n))
+            : [];
+
+        const startInMinutes = Math.max(0, parseFloat(prompt("Commence dans combien de minutes ? (0 = tout de suite)", "0")) || 0);
+        const h = parseInt(prompt("Durée de l'épreuve - Heures ?", "1"), 10) || 0;
+        const m = parseInt(prompt("Durée de l'épreuve - Minutes ?", "30"), 10) || 0;
+
+        const totalExamSeconds = Math.max(1, (h * 3600) + (m * 60));
+        const startTime = Date.now() + (startInMinutes * 60 * 1000);
+        const endTime = startTime + (totalExamSeconds * 1000);
+
+        return {
+            displayedName,
+            numberOfExercises,
+            exercisePoints,
+            qcmList,
+            startTime,
+            endTime
+        };
     }
 
-    // Sélection des QCM
-    const qcmInput = prompt("Quels numéros sont des QCM ? (ex: 2,5,8) - Laissez vide si aucun");
-    const qcmList = qcmInput ? qcmInput.split(',').map(n => parseInt(n.trim())) : [];
+    function loadConfig() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed.startTime !== "number" || typeof parsed.endTime !== "number") {
+                return null;
+            }
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
 
-    // Réglage du début ("Commence dans") et de la durée de l'épreuve
-    const startInMinutes = Math.max(0, parseFloat(prompt("Commence dans combien de minutes ? (0 = tout de suite)", "0")) || 0);
-    const h = parseInt(prompt("Durée de l'épreuve - Heures ?", "1")) || 0;
-    const m = parseInt(prompt("Durée de l'épreuve - Minutes ?", "30")) || 0;
+    function saveConfig(cfg) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+    }
 
-    const totalExamSeconds = Math.max(1, (h * 3600) + (m * 60));
-    const startTime = Date.now() + (startInMinutes * 60 * 1000);
-    const endTime = startTime + (totalExamSeconds * 1000);
+    let config = loadConfig();
+    if (!config) {
+        config = promptConfig();
+        saveConfig(config);
+    }
 
-  // === 3. MISE À JOUR DE L'INTERFACE PARENTE ===
+    const {
+        displayedName,
+        numberOfExercises,
+        exercisePoints,
+        qcmList,
+        startTime,
+        endTime
+    } = config;
+
+    // === 3. MISE À JOUR DE L'INTERFACE PARENTE ===
     const timeBox = document.getElementById("time");
     const nameContainer = document.querySelector("#time .small");
     const nameSpan = document.querySelector("#time .small i") || nameContainer;
@@ -51,6 +98,30 @@
 
     if (nameSpan) {
         nameSpan.innerHTML = `<span style="font-style: italic; font-size: 12px;">${displayedName}</span>`;
+    }
+
+    // === RESET SUR 4 CLICS SUR LE NOM EN HAUT À DROITE ===
+    const resetTarget = nameContainer || timeBox;
+    if (resetTarget) {
+        let clickTimestamps = [];
+        resetTarget.style.cursor = "pointer";
+        resetTarget.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const now = Date.now();
+            clickTimestamps = clickTimestamps.filter(t => now - t < 1200);
+            clickTimestamps.push(now);
+
+            if (clickTimestamps.length >= 4) {
+                clickTimestamps = [];
+                const ok = window.confirm("Réinitialiser le nom, les exercices et le chrono ?");
+                if (ok) {
+                    try {
+                        localStorage.removeItem(STORAGE_KEY);
+                    } catch (err) {}
+                    window.location.reload();
+                }
+            }
+        });
     }
 
     if (preCountdownElement) {
@@ -98,11 +169,16 @@
 
                 // Mise à jour du texte "Ex X"
                 link.childNodes.forEach(n => {
-                    if (n.nodeType === 3 && n.textContent.includes('Ex')) n.textContent = ` Ex ${exoNum}`;
+                    if (n.nodeType === 3 && n.textContent.includes("Ex")) n.textContent = ` Ex ${exoNum}`;
                 });
 
-                // Mise à jour des points
-                if (link.querySelector("small")) link.querySelector("small").textContent = exercisePoints[i];
+                // Mise à jour des points sans écraser l'icône .exoSave
+                const small = link.querySelector("small");
+                if (small && exercisePoints[i] !== undefined) {
+                    const saveIcon = small.querySelector(".exoSave");
+                    small.textContent = exercisePoints[i] + " ";
+                    if (saveIcon) small.appendChild(saveIcon);
+                }
 
                 // Icône dynamique : Case à cocher pour QCM, Code pour les autres
                 const icon = link.querySelector(".material-icons");
@@ -124,8 +200,8 @@
         const mins = Math.floor((sec % 3600) / 60);
         const secs = sec % 60;
 
-        const mm = mins.toString().padStart(2, '0');
-        const ss = secs.toString().padStart(2, '0');
+        const mm = mins.toString().padStart(2, "0");
+        const ss = secs.toString().padStart(2, "0");
 
         // Dès qu'il reste moins d'une heure, le "0h" disparaît et on garde minutes + secondes
         if (hours > 0) {
@@ -196,3 +272,4 @@
 
     render();
 })();
+
