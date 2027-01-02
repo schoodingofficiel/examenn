@@ -60,15 +60,6 @@
         saveConfig(config);
     }
 
-    const {
-        displayedName,
-        numberOfExercises,
-        exercisePoints,
-        qcmList,
-        startTime,
-        endTime
-    } = config;
-
     // === 3. MISE À JOUR DE L'INTERFACE PARENTE ===
     const timeBox = document.getElementById("time");
     const nameContainer = document.querySelector("#time .small");
@@ -78,29 +69,94 @@
     const preCountdownElement = document.querySelector(".precountdown");
     const countdownElement = document.querySelector(".countdown");
 
-    if (timeBox) {
-        timeBox.style.setProperty("display", "flex", "important");
-        timeBox.style.setProperty("flex-direction", "column", "important");
-        timeBox.style.setProperty("justify-content", "center", "important");
-        timeBox.style.setProperty("align-items", "flex-end", "important");
-        timeBox.style.setProperty("text-align", "right", "important");
-        timeBox.style.setProperty("padding-right", "10px", "important");
-        timeBox.style.setProperty("line-height", "1.15", "important");
-        timeBox.style.setProperty("color", "white", "important");
+    function applyConfigToUI(cfg) {
+        if (timeBox) {
+            timeBox.style.setProperty("display", "flex", "important");
+            timeBox.style.setProperty("flex-direction", "column", "important");
+            timeBox.style.setProperty("justify-content", "center", "important");
+            timeBox.style.setProperty("align-items", "flex-end", "important");
+            timeBox.style.setProperty("text-align", "right", "important");
+            timeBox.style.setProperty("padding-right", "10px", "important");
+            timeBox.style.setProperty("line-height", "1.15", "important");
+            timeBox.style.setProperty("color", "white", "important");
+        }
+
+        if (nameContainer) {
+            nameContainer.style.setProperty("font-size", "12px", "important");
+            nameContainer.style.setProperty("line-height", "1.1", "important");
+            nameContainer.style.setProperty("margin-bottom", "1px", "important");
+            nameContainer.style.setProperty("opacity", "0.95", "important");
+        }
+
+        if (nameSpan) {
+            nameSpan.innerHTML = `<span style="font-style: italic; font-size: 12px;">${cfg.displayedName}</span>`;
+        }
+
+        if (preCountdownElement) {
+            preCountdownElement.style.setProperty("display", "block", "important");
+            preCountdownElement.style.setProperty("font-style", "normal", "important");
+            preCountdownElement.style.setProperty("font-size", "15px", "important");
+            preCountdownElement.style.setProperty("font-weight", "400", "important");
+            preCountdownElement.style.setProperty("line-height", "1.2", "important");
+            preCountdownElement.style.setProperty("margin", "0", "important");
+            preCountdownElement.style.setProperty("color", "white", "important");
+        }
+
+        if (countdownElement) {
+            countdownElement.style.setProperty("display", "block", "important");
+            countdownElement.style.setProperty("font-style", "normal", "important");
+            countdownElement.style.setProperty("font-size", "15.5px", "important");
+            countdownElement.style.setProperty("font-weight", "500", "important");
+            countdownElement.style.setProperty("line-height", "1.2", "important");
+            countdownElement.style.setProperty("margin", "0", "important");
+            countdownElement.style.setProperty("color", "white", "important");
+            countdownElement.style.setProperty("background-color", "transparent", "important");
+            countdownElement.style.setProperty("background", "transparent", "important");
+        }
+
+        if (instructionsTab) {
+            instructionsTab.style.setProperty("display", "inline-block", "important");
+            instructionsTab.style.setProperty("order", "-1", "important");
+            instructionsTab.style.cursor = "pointer";
+            instructionsTab.style.verticalAlign = "middle";
+            instructionsTab.style.lineHeight = "1.2";
+            instructionsTab.innerHTML = "Instructions<br>Aide";
+        }
+
+        if (!navTabs) return;
+        navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
+            const exoNum = i + 1;
+            if (i < cfg.numberOfExercises) {
+                link.classList.remove("disabled");
+                link.style.display = "inline-block";
+                link.style.cursor = "pointer";
+                link.style.pointerEvents = "auto";
+                link.setAttribute("data-toggle", "tab");
+
+                link.childNodes.forEach(n => {
+                    if (n.nodeType === 3 && n.textContent.includes("Ex")) n.textContent = ` Ex ${exoNum}`;
+                });
+
+                const small = link.querySelector("small");
+                if (small && cfg.exercisePoints[i] !== undefined) {
+                    const saveIcon = small.querySelector(".exoSave");
+                    small.textContent = cfg.exercisePoints[i] + " ";
+                    if (saveIcon) small.appendChild(saveIcon);
+                }
+
+                const icon = link.querySelector(".material-icons");
+                if (icon) {
+                    icon.textContent = cfg.qcmList.includes(exoNum) ? "check_box" : "code";
+                }
+            } else {
+                link.style.display = "none";
+            }
+        });
     }
 
-    if (nameContainer) {
-        nameContainer.style.setProperty("font-size", "12px", "important");
-        nameContainer.style.setProperty("line-height", "1.1", "important");
-        nameContainer.style.setProperty("margin-bottom", "1px", "important");
-        nameContainer.style.setProperty("opacity", "0.95", "important");
-    }
+    applyConfigToUI(config);
 
-    if (nameSpan) {
-        nameSpan.innerHTML = `<span style="font-style: italic; font-size: 12px;">${displayedName}</span>`;
-    }
-
-    // === RESET SUR 4 CLICS SUR LE NOM EN HAUT À DROITE ===
+    // === RECONFIGURATION SUR 4 CLICS SUR LE NOM EN HAUT À DROITE ===
     const resetTarget = nameContainer || timeBox;
     if (resetTarget) {
         let clickTimestamps = [];
@@ -113,85 +169,16 @@
 
             if (clickTimestamps.length >= 4) {
                 clickTimestamps = [];
-                const ok = window.confirm("Réinitialiser le nom, les exercices et le chrono ?");
-                if (ok) {
-                    try {
-                        localStorage.removeItem(STORAGE_KEY);
-                    } catch (err) {}
-                    window.location.reload();
-                }
+                const ok = window.confirm("Reconfigurer l'examen (nom, exercices, points, QCM, chrono) ?");
+                if (!ok) return;
+
+                const nextConfig = promptConfig();
+                config = nextConfig;
+                saveConfig(config);
+                applyConfigToUI(config);
             }
         });
     }
-
-    if (preCountdownElement) {
-        preCountdownElement.style.setProperty("display", "block", "important");
-        preCountdownElement.style.setProperty("font-style", "normal", "important");
-        preCountdownElement.style.setProperty("font-size", "15px", "important");
-        preCountdownElement.style.setProperty("font-weight", "400", "important");
-        preCountdownElement.style.setProperty("line-height", "1.2", "important");
-        preCountdownElement.style.setProperty("margin", "0", "important");
-        preCountdownElement.style.setProperty("color", "white", "important");
-    }
-
-    if (countdownElement) {
-        countdownElement.style.setProperty("display", "block", "important");
-        countdownElement.style.setProperty("font-style", "normal", "important");
-        countdownElement.style.setProperty("font-size", "15.5px", "important");
-        countdownElement.style.setProperty("font-weight", "500", "important");
-        countdownElement.style.setProperty("line-height", "1.2", "important");
-        countdownElement.style.setProperty("margin", "0", "important");
-        countdownElement.style.setProperty("color", "white", "important");
-        countdownElement.style.setProperty("background-color", "transparent", "important");
-        countdownElement.style.setProperty("background", "transparent", "important");
-    }
-
-    // Force "Instructions / Aide" visible tout en haut à gauche
-    if (instructionsTab) {
-        instructionsTab.style.setProperty("display", "inline-block", "important");
-        instructionsTab.style.setProperty("order", "-1", "important");
-        instructionsTab.style.cursor = "pointer";
-        instructionsTab.style.verticalAlign = "middle";
-        instructionsTab.style.lineHeight = "1.2";
-        instructionsTab.innerHTML = "Instructions<br>Aide";
-    }
-
-    function initExercises() {
-        if (!navTabs) return;
-        navTabs.querySelectorAll(".nav-exo").forEach((link, i) => {
-            const exoNum = i + 1;
-            if (i < numberOfExercises) {
-                link.classList.remove("disabled");
-                link.style.display = "inline-block";
-                link.style.cursor = "pointer";
-                link.style.pointerEvents = "auto";
-                link.setAttribute("data-toggle", "tab");
-
-                // Mise à jour du texte "Ex X"
-                link.childNodes.forEach(n => {
-                    if (n.nodeType === 3 && n.textContent.includes("Ex")) n.textContent = ` Ex ${exoNum}`;
-                });
-
-                // Mise à jour des points sans écraser l'icône .exoSave
-                const small = link.querySelector("small");
-                if (small && exercisePoints[i] !== undefined) {
-                    const saveIcon = small.querySelector(".exoSave");
-                    small.textContent = exercisePoints[i] + " ";
-                    if (saveIcon) small.appendChild(saveIcon);
-                }
-
-                // Icône dynamique : Case à cocher pour QCM, Code pour les autres
-                const icon = link.querySelector(".material-icons");
-                if (icon) {
-                    icon.textContent = qcmList.includes(exoNum) ? "check_box" : "code";
-                }
-            } else {
-                link.style.display = "none";
-            }
-        });
-    }
-
-    initExercises();
 
     // === 4. CHRONO ===
     function formatChrono(remainingSeconds) {
@@ -203,7 +190,6 @@
         const mm = mins.toString().padStart(2, "0");
         const ss = secs.toString().padStart(2, "0");
 
-        // Dès qu'il reste moins d'une heure, le "0h" disparaît et on garde minutes + secondes
         if (hours > 0) {
             return `${hours}h ${mm}m ${ss}s`;
         }
@@ -213,7 +199,6 @@
     function render() {
         const now = Date.now();
 
-        // A. Couleur de la barre (Heure réelle / 10000)
         const timeHue = (now / 10000) % 360;
         const navColor = `hsl(${timeHue}, 100%, 30%)`;
         const activeColor = `hsl(${timeHue}, 100%, 40%)`;
@@ -237,30 +222,19 @@
             countdownElement.style.setProperty("background-color", "transparent", "important");
         }
 
-        // Phase 1 : Avant le début de l'épreuve (exercices déjà cliquables)
-        if (now < startTime) {
-            const beforeRemaining = (startTime - now) / 1000;
-            if (preCountdownElement) {
-                preCountdownElement.textContent = "Commence dans : ";
-            }
-            if (countdownElement) {
-                countdownElement.innerText = formatChrono(beforeRemaining);
-            }
+        if (now < config.startTime) {
+            const beforeRemaining = (config.startTime - now) / 1000;
+            if (preCountdownElement) preCountdownElement.textContent = "Commence dans : ";
+            if (countdownElement) countdownElement.innerText = formatChrono(beforeRemaining);
             requestAnimationFrame(render);
             return;
         }
 
-        // Phase 2 : Pendant l'épreuve
-        const diff = endTime - now;
+        const diff = config.endTime - now;
         const remaining = Math.max(0, Math.floor(diff / 1000));
 
-        if (preCountdownElement) {
-            preCountdownElement.textContent = "Termine dans : ";
-        }
-
-        if (countdownElement) {
-            countdownElement.innerText = formatChrono(remaining);
-        }
+        if (preCountdownElement) preCountdownElement.textContent = "Termine dans : ";
+        if (countdownElement) countdownElement.innerText = formatChrono(remaining);
 
         if (diff > 0) {
             requestAnimationFrame(render);
@@ -272,4 +246,3 @@
 
     render();
 })();
-
